@@ -109,6 +109,14 @@
         "A": "A",
         "B": "B",
         "C": "C"
+      },
+      "dimensions": {
+        "Killing": "击杀能力",
+        "Range": "极限射程",
+        "Inking": "涂地与涂墙",
+        "Ink Efficiency": "墨水效率",
+        "Mob Clearing": "清杂能力",
+        "Endlag": "射击硬直"
       }
     },
     "common": {

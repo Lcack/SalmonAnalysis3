@@ -299,6 +299,17 @@ function t(key) {
     return value || key;
 }
 
+// 六维名称本地化：数据中的维度键固定为英文（Killing、Range…），
+// 当前语言提供 weapons.dimensions 映射时显示对应译文，否则回退为原始键
+function tDimension(key) {
+    if (key === undefined || key === null) return '';
+    const labels = i18nData[currentLang]?.weapons?.dimensions;
+    if (labels && Object.prototype.hasOwnProperty.call(labels, key)) {
+        return labels[key] || key;
+    }
+    return key;
+}
+
 // 检测浏览器语言
 function detectBrowserLanguage() {
     const lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
@@ -2189,14 +2200,14 @@ function renderViewMode(w) {
             ${isQuestionMarkWeapon ? `
                 ${allDimensions.map(([key, val]) => `
                     <div class="modal-dimension-row">
-                        <span class="modal-dimension-label">${key}</span>
+                        <span class="modal-dimension-label">${tDimension(key)}</span>
                         <span class="modal-dimension-question">?</span>
                     </div>
                 `).join('')}
             ` : `
                 ${allDimensions.map(([key, val]) => `
                     <div class="modal-dimension-row">
-                        <span class="modal-dimension-label">${key}</span>
+                        <span class="modal-dimension-label">${tDimension(key)}</span>
                         <div class="modal-dimension-bar-container">
                             <div class="modal-dimension-bar">
                                 <div class="modal-dimension-fill" style="width: ${(val === null ? 0 : (val || 0)) * 20}%"></div>
@@ -2266,7 +2277,7 @@ function renderEditMode() {
         <div class="modal-dimensions">
             ${allDimensions.map(([key, val]) => `
                 <div class="modal-dimension-row">
-                    <span class="modal-dimension-label">${key}</span>
+                    <span class="modal-dimension-label">${tDimension(key)}</span>
                     <div class="modal-dimension-bar-container">
                         <div class="modal-dimension-bar">
                             <div class="modal-dimension-fill" style="width: ${(val === null ? 0 : (val || 0)) * 20}%"></div>
@@ -2538,14 +2549,14 @@ function renderWeapons() {
                     ${isQuestionMarkWeapon ? `
                         ${allDimensions.map(([key, val]) => `
                             <div class="dimension-row">
-                                <span class="dimension-label">${key}</span>
+                                <span class="dimension-label">${tDimension(key)}</span>
                                 <span class="dimension-question">?</span>
                             </div>
                         `).join('')}
                     ` : `
                         ${allDimensions.map(([key, val]) => `
                             <div class="dimension-row">
-                                <span class="dimension-label">${key}</span>
+                                <span class="dimension-label">${tDimension(key)}</span>
                                 <div class="dimension-bar">
                                     <div class="dimension-fill" style="width: ${(val === null ? 0 : (val || 0)) * 20}%"></div>
                                 </div>
