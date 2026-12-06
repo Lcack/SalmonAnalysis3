@@ -1,0 +1,121 @@
+{
+ "weapon": "Slosher_Diffusion_Coop",
+ "versions": [
+  "099",
+  "100",
+  "110",
+  "111",
+  "120",
+  "200",
+  "210",
+  "300",
+  "310",
+  "400",
+  "410",
+  "500",
+  "510",
+  "520",
+  "600",
+  "610",
+  "700",
+  "710",
+  "720",
+  "800",
+  "810",
+  "900",
+  "910",
+  "920",
+  "930",
+  "1000",
+  "1010",
+  "1100",
+  "1101",
+  "1110",
+  "1120",
+  "1130",
+  "1200"
+ ],
+ "param_count": 504,
+ "params": {
+  "UnitGroupParam.Unit[0].DamageParam.GroupNum": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "400",
+    0
+   ]
+  ],
+  "UnitGroupParam.Unit[1].DamageParam.GroupNum": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "400",
+    0
+   ]
+  ],
+  "UnitGroupParam.Unit[2].DamageParam.GroupNum": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "400",
+    0
+   ]
+  ],
+  "UnitGroupParam.Unit[3].DamageParam.GroupNum": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "400",
+    0
+   ]
+  ],
+  "UnitGroupParam.Unit[0].DrawSizeParam.TailLengthMaxLastTail": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "500",
+    -1.0
+   ]
+  ],
+  "UnitGroupParam.Unit[1].DrawSizeParam.TailLengthMaxLastTail": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "500",
+    -1.0
+   ]
+  ],
+  "UnitGroupParam.Unit[2].DrawSizeParam.TailLengthMaxLastTail": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "500",
+    -1.0
+   ]
+  ],
+  "UnitGroupParam.Unit[3].DrawSizeParam.TailLengthMaxLastTail": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "500",
+    -1.0
+   ]
+  ]
+ }
+}

@@ -653,9 +653,9 @@ function calculateSchedules() {
         s.startTime <= now && s.endTime > now
     );
     
-    // 找到未来4场
+    // 找到未来4场普通打工场次（大型跑/团队打工有独立栏位，不在未来场次重复显示）
     AppData.futureSchedules = parsedSchedules
-        .filter(s => s.startTime > now)
+        .filter(s => s.startTime > now && !s.isBigRun)
         .slice(0, 4);
     
     // 保存解析后的数据
@@ -1070,13 +1070,40 @@ function renderFutureSchedules() {
 // ================================
 // 大型跑（Big Run）渲染
 // ================================
-function shouldShowBigRun() {
-    if (!AppData.bigRuns || AppData.bigRuns.length === 0) return false;
-    const latest = AppData.bigRuns.reduce((prev, curr) =>
-        (new Date(curr.Start_time).getTime() > new Date(prev.Start_time).getTime()) ? curr : prev
-    );
+// 返回进行中或未开始的 Big Run（优先进行中，其次最近的未来场次）。
+// 数据优先取 coop_schedule 中的 Big Run，历史记录仅作为兜底。
+function getActiveBigRun() {
     const now = new Date();
-    return now <= new Date(latest.End_time);
+    const nowMs = now.getTime();
+    const candidates = [];
+    const seen = new Set();
+
+    (AppData.schedules || []).forEach(item => {
+        if (item.Is_Big_Run !== 'true') return;
+        if (new Date(item.End_time).getTime() < nowMs) return;
+        candidates.push(item);
+        seen.add(item.Start_time);
+    });
+    (AppData.bigRuns || []).forEach(item => {
+        if (seen.has(item.Start_time)) return;
+        if (new Date(item.End_time).getTime() < nowMs) return;
+        candidates.push(item);
+    });
+
+    if (candidates.length === 0) return null;
+    candidates.sort((a, b) => {
+        const aStart = new Date(a.Start_time).getTime();
+        const bStart = new Date(b.Start_time).getTime();
+        const aActive = aStart <= nowMs;
+        const bActive = bStart <= nowMs;
+        if (aActive !== bActive) return aActive ? -1 : 1;
+        return aStart - bStart;
+    });
+    return candidates[0];
+}
+
+function shouldShowBigRun() {
+    return getActiveBigRun() !== null;
 }
 
 function renderBigRun() {
@@ -1084,7 +1111,8 @@ function renderBigRun() {
     const container = document.getElementById('bigrun-schedule');
     if (!titleEl || !container) return;
 
-    if (!shouldShowBigRun()) {
+    const latest = getActiveBigRun();
+    if (!latest) {
         titleEl.style.display = 'none';
         container.innerHTML = '';
         if (bigRunTimer) { clearInterval(bigRunTimer); bigRunTimer = null; }
@@ -1092,9 +1120,6 @@ function renderBigRun() {
     }
 
     titleEl.style.display = '';
-    const latest = AppData.bigRuns.reduce((prev, curr) =>
-        (new Date(curr.Start_time).getTime() > new Date(prev.Start_time).getTime()) ? curr : prev
-    );
 
     const weapons = latest.Weapon.map(name => AppData.weaponNameMap.get(name) || null).filter(Boolean);
     const rating = calculateScheduleRating(weapons);
@@ -1114,6 +1139,9 @@ function renderBigRun() {
                         ${stageBadge ? `<img src="${stageBadge}" alt="${stageName}" class="stage-badge-icon">` : ''}
                         ${stageName}
                     </span>
+                    ${getBossImage(latest.King_Salmonid)
+                        ? `<img src="${getBossImage(latest.King_Salmonid)}" alt="${getBossLocalizedName(latest.King_Salmonid)}" class="schedule-boss-img" title="${getBossLocalizedName(latest.King_Salmonid)}">`
+                        : '<span class="schedule-boss">?</span>'}
                 </div>
                 <div class="schedule-time">
                     <span class="time-start">${formatDateTime(latest.Start_time, true)}</span> - <span class="time-end">${formatDateTime(latest.End_time)}</span>
@@ -1181,13 +1209,26 @@ function startBigRunTimer(startTime, endTime) {
 // ================================
 // 团队打工竞赛（Team Contest）渲染
 // ================================
-function shouldShowTeamContest() {
-    if (!AppData.eggstraWorks || AppData.eggstraWorks.length === 0) return false;
-    const latest = AppData.eggstraWorks.reduce((prev, curr) =>
-        (new Date(curr.Start_time).getTime() > new Date(prev.Start_time).getTime()) ? curr : prev
-    );
+// 返回进行中或未开始的团队打工（优先进行中，其次最近的未来场次）。
+function getActiveTeamContest() {
     const now = new Date();
-    return now <= new Date(latest.End_time);
+    const nowMs = now.getTime();
+    const candidates = (AppData.eggstraWorks || [])
+        .filter(item => new Date(item.End_time).getTime() >= nowMs);
+    if (candidates.length === 0) return null;
+    candidates.sort((a, b) => {
+        const aStart = new Date(a.Start_time).getTime();
+        const bStart = new Date(b.Start_time).getTime();
+        const aActive = aStart <= nowMs;
+        const bActive = bStart <= nowMs;
+        if (aActive !== bActive) return aActive ? -1 : 1;
+        return aStart - bStart;
+    });
+    return candidates[0];
+}
+
+function shouldShowTeamContest() {
+    return getActiveTeamContest() !== null;
 }
 
 function renderTeamContest() {
@@ -1195,7 +1236,8 @@ function renderTeamContest() {
     const container = document.getElementById('teamcontest-schedule');
     if (!titleEl || !container) return;
 
-    if (!shouldShowTeamContest()) {
+    const latest = getActiveTeamContest();
+    if (!latest) {
         titleEl.style.display = 'none';
         container.innerHTML = '';
         if (teamContestTimer) { clearInterval(teamContestTimer); teamContestTimer = null; }
@@ -1203,9 +1245,6 @@ function renderTeamContest() {
     }
 
     titleEl.style.display = '';
-    const latest = AppData.eggstraWorks.reduce((prev, curr) =>
-        (new Date(curr.Start_time).getTime() > new Date(prev.Start_time).getTime()) ? curr : prev
-    );
 
     const weapons = latest.Weapon.map(name => AppData.weaponNameMap.get(name) || null).filter(Boolean);
     const rating = calculateScheduleRating(weapons);
@@ -1409,7 +1448,7 @@ function renderHistory() {
             <tr>
                 <td>#${s.no || t('common.empty')}</td>
                 <td>${formatDateTimeHistory(s.startTime)}<br>${formatDateTimeHistory(s.endTime)}</td>
-                <td>${stageName}</td>
+                <td>${stageName}${s.isBigRun ? ' <span class="bigrun-badge">Big Run</span>' : ''}</td>
                 <td class="center-cell">${bossName}</td>
                 <td>
                     <div class="weapons-row history-weapons">
@@ -1595,6 +1634,20 @@ function renderWeaponFrequency() {
 let bigRunChart = null;
 let eggstraChart = null;
 
+// 活动统计图表：时间只显示年月日；场地名按固定字数拆行，避免横向挤在一起
+function formatChartDate(timeStr) {
+    return String(timeStr || '').split(' ')[0];
+}
+
+function splitStageLines(name) {
+    const text = String(name || '');
+    if (!text) return [''];
+    // 这个 10 字场地名按 5+5 换行，其余按规则：5 字内不换行，超过 5 字第 4 字后换行。
+    if (text === '生筋子系统交流道遗址') return ['生筋子系统', '交流道遗址'];
+    if (text.length <= 5) return [text];
+    return [text.slice(0, 4), text.slice(4)];
+}
+
 function renderBigRunTable() {
     const ctx = document.getElementById('bigrun-chart');
     if (!ctx) return;
@@ -1613,7 +1666,7 @@ function renderBigRunTable() {
             s.name_zh === run.Stage || s.name_en === run.Stage || s.name_jp === run.Stage || s.id === run.Stage
         );
         const stageImage = stage?.image || null;
-        return [`#${run.no}`, run.Start_time || '', run.End_time || '', stageName, stageImage];
+        return [`#${run.no}`, formatChartDate(run.Start_time), formatChartDate(run.End_time), splitStageLines(stageName), stageImage];
     });
     const goldData = sortedData.map(run => run.Gold || null);
     const silverData = sortedData.map(run => run.Silver || null);
@@ -1727,8 +1780,8 @@ function renderBigRunTable() {
                         afterBody: function(tooltipItems) {
                             const index = tooltipItems[0].dataIndex;
                             const label = sortedData[index];
-                            const startTime = label.Start_time || '-';
-                            const endTime = label.End_time || '-';
+                            const startTime = formatChartDate(label.Start_time) || '-';
+                            const endTime = formatChartDate(label.End_time) || '-';
                             return [
                                 '',
                                 `${t('common.startTime') || '开始时间'}: ${startTime}`,
@@ -1778,7 +1831,7 @@ function renderBigRunTable() {
                 padding: {
                     left: 30,
                     right: 30,
-                    bottom: 110 // 底部空间容纳场地图（60px高+文字）
+                    bottom: 150 // 底部空间容纳多行场地名与场地图，避免底部被裁切
                 }
             },
             interaction: {
@@ -1833,19 +1886,26 @@ function renderBigRunTable() {
                         // 结束时间 - 灰色
                         ctx.fillText(label[2], x, yBottom + 32);
 
-                        // 场地名 - 白色
+                        // 场地名 - 白色，固定两行高度；只有一行时在两行区域内垂直居中
                         ctx.fillStyle = '#ffffff';
                         ctx.font = `11px ${fontFamily}`;
-                        ctx.fillText(label[3], x, yBottom + 44);
+                        const stageLines = (Array.isArray(label[3]) ? label[3] : [label[3]]).slice(0, 2);
+                        const lineHeight = 12;
+                        const blockTop = yBottom + 44;
+                        const firstLineY = stageLines.length === 1 ? blockTop + lineHeight / 2 : blockTop;
+                        stageLines.forEach((line, lineIndex) => {
+                            ctx.fillText(line, x, firstLineY + lineIndex * lineHeight);
+                        });
 
-                        // 绘制场地图（保持宽高比，最大宽度60px，1.2倍）
+                        // 绘制场地图（固定在两行场地名区域下方，保证所有场地图对齐）
                         const stageImg = stageImages[index];
                         if (stageImg && stageImg.complete) {
                             const maxWidth = 60;
                             const aspectRatio = stageImg.naturalWidth / stageImg.naturalHeight;
                             let imgWidth = maxWidth;
                             let imgHeight = maxWidth / aspectRatio;
-                            ctx.drawImage(stageImg, x - imgWidth/2, yBottom + 58, imgWidth, imgHeight);
+                            const stageImageY = blockTop + lineHeight * 2 + 2;
+                            ctx.drawImage(stageImg, x - imgWidth/2, stageImageY, imgWidth, imgHeight);
                         }
                     }
                 });
@@ -1878,7 +1938,7 @@ function renderEggstraTable() {
             const weapon = AppData.weaponNameMap.get(weaponName);
             return weapon?.image || null;
         });
-        return [`#${run.no}`, run.Start_time || '', run.End_time || '', stageName, stageImage, weaponImages];
+        return [`#${run.no}`, formatChartDate(run.Start_time), formatChartDate(run.End_time), splitStageLines(stageName), stageImage, weaponImages];
     });
     const goldData = sortedData.map(run => run.Gold || null);
     const silverData = sortedData.map(run => run.Silver || null);
@@ -1992,8 +2052,8 @@ function renderEggstraTable() {
                         afterBody: function(tooltipItems) {
                             const index = tooltipItems[0].dataIndex;
                             const label = sortedData[index];
-                            const startTime = label.Start_time || '-';
-                            const endTime = label.End_time || '-';
+                            const startTime = formatChartDate(label.Start_time) || '-';
+                            const endTime = formatChartDate(label.End_time) || '-';
                             return [
                                 '',
                                 `${t('common.startTime') || '开始时间'}: ${startTime}`,
@@ -2031,7 +2091,7 @@ function renderEggstraTable() {
                 padding: {
                     left: 30,
                     right: 30,
-                    bottom: 150 // 底部空间容纳场地图(60px)和武器图(2*29+4=62px)，确保折线图有足够空间
+                    bottom: 220 // 底部空间容纳多行场地名、场地图和两行武器图，避免武器被裁切
                 }
             },
             interaction: {
@@ -2086,19 +2146,26 @@ function renderEggstraTable() {
                         // 结束时间 - 灰色
                         ctx.fillText(label[2], x, yBottom + 32);
 
-                        // 场地名 - 白色
+                        // 场地名 - 白色，固定两行高度；只有一行时在两行区域内垂直居中
                         ctx.fillStyle = '#ffffff';
                         ctx.font = `11px ${fontFamily}`;
-                        ctx.fillText(label[3], x, yBottom + 44);
+                        const stageLines = (Array.isArray(label[3]) ? label[3] : [label[3]]).slice(0, 2);
+                        const lineHeight = 12;
+                        const blockTop = yBottom + 44;
+                        const firstLineY = stageLines.length === 1 ? blockTop + lineHeight / 2 : blockTop;
+                        stageLines.forEach((line, lineIndex) => {
+                            ctx.fillText(line, x, firstLineY + lineIndex * lineHeight);
+                        });
 
-                        // 绘制场地图（保持宽高比，最大宽度60px，1.2倍）
+                        // 绘制场地图（固定在两行场地名区域下方，保证所有场地图对齐）
                         const stageImg = stageImages[index];
                         if (stageImg && stageImg.complete) {
                             const maxWidth = 60;
                             const aspectRatio = stageImg.naturalWidth / stageImg.naturalHeight;
                             const stageWidth = maxWidth;
                             const stageHeight = maxWidth / aspectRatio;
-                            ctx.drawImage(stageImg, x - stageWidth/2, yBottom + 58, stageWidth, stageHeight);
+                            const stageImageY = blockTop + lineHeight * 2 + 2;
+                            ctx.drawImage(stageImg, x - stageWidth/2, stageImageY, stageWidth, stageHeight);
 
                             // 绘制四把武器图片（2x2排布，在场地图下方，29x29，1.2倍）
                             const weapons = weaponImgs[index];
@@ -2107,7 +2174,7 @@ function renderEggstraTable() {
                                 const gap = 4;
                                 const totalWidth = weaponSize * 2 + gap;
                                 const startX = x - totalWidth / 2;
-                                const startY = yBottom + 58 + stageHeight + 4;
+                                const startY = stageImageY + stageHeight + 4;
 
                                 weapons.forEach((wImg, wIndex) => {
                                     if (wImg && wImg.complete) {
@@ -2187,6 +2254,7 @@ function renderViewMode(w) {
 
     modalBody.innerHTML = `
         <div class="modal-weapon-header">
+            <button class="raw-data-btn" onclick="openRawData()">${t('weapons.rawData.button')}</button>
             <div class="modal-weapon-image">
                 ${w.image ? `<img src="${w.image}" alt="${weaponName}" onerror="this.style.display='none'">` : '?'}
             </div>
@@ -2468,6 +2536,11 @@ function closeWeaponModal(event) {
 // 键盘 ESC 关闭弹窗
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
+        const raw = document.getElementById('raw-data-modal');
+        if (raw && raw.style.display !== 'none') {
+            closeRawData();
+            return;
+        }
         closeWeaponModal();
     }
 });
@@ -2643,6 +2716,159 @@ function uploadWeaponScores(event) {
     
     // 清空input以便可以重复选择同一文件
     event.target.value = '';
+}
+
+// ================================
+// 武器原始数据（跨版本）
+// ================================
+let rawDataState = { versions: null, weaponId: null };
+
+// 版本号显示：1200 -> 12.0，1110 -> 11.10，099 -> 0.99，300 -> 3.00
+function formatVersion(version) {
+    const value = String(version || '');
+    if (value.length === 4) {
+        const minor = value.slice(2) === '00' ? '0' : value.slice(2);
+        return `${value.slice(0, 2)}.${minor}`;
+    }
+    if (value.length === 3) {
+        return `${value[0]}.${value.slice(1)}`;
+    }
+    return value;
+}
+
+async function openRawData() {
+    const w = currentEditingWeapon;
+    if (!w) return;
+    rawDataState.weaponId = w.id;
+    const modal = document.getElementById('raw-data-modal');
+    const title = document.getElementById('raw-modal-title');
+    const select = document.getElementById('raw-version-select');
+    title.textContent = `${getWeaponLocalizedName(w)} · ${t('weapons.rawData.title')}`;
+
+    try {
+        if (!rawDataState.versions) {
+            const res = await fetch('./data/weapon_versions.json');
+            if (!res.ok) throw new Error(String(res.status));
+            rawDataState.versions = await res.json();
+        }
+        const all = rawDataState.versions.versions || {};
+        const available = Object.keys(all)
+            .filter(version => Array.isArray(all[version]) && all[version].includes(w.id))
+            .sort((a, b) => parseInt(b, 10) - parseInt(a, 10));
+        select.innerHTML = available.map(version => `<option value="${version}">${formatVersion(version)}</option>`).join('');
+        select.value = available[0] || '';
+    } catch (error) {
+        console.error('加载版本索引失败:', error);
+        select.innerHTML = '';
+    }
+
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    const weaponModal = document.getElementById('weapon-modal');
+    if (weaponModal) weaponModal.style.display = 'none';
+    await renderRawChanges(w.id);
+    if (select.value) {
+        await renderRawParams(select.value);
+    } else {
+        document.getElementById('raw-params-table').innerHTML =
+            `<tr><td colspan="2">${t('weapons.rawData.noFile')}</td></tr>`;
+        document.getElementById('raw-param-count').textContent = '';
+    }
+}
+
+function closeRawData(event) {
+    if (event && event.target !== event.currentTarget) return;
+    document.getElementById('raw-data-modal').style.display = 'none';
+    const weaponModal = document.getElementById('weapon-modal');
+    if (weaponModal && currentEditingWeapon) {
+        weaponModal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    } else {
+        document.body.style.overflow = '';
+    }
+}
+
+function rawMergePath(weaponId, version) {
+    const [family, variant] = weaponId.split('_');
+    const file = variant === 'Bear'
+        ? `Bear_Weapon${family}Bear_Coop.game__GameParameterTable.json`
+        : `Merge_Weapon${family}${variant}_Coop.game__GameParameterTable.json`;
+    return `./data/weapon_data_${version}/${family}/${file}`;
+}
+
+function flattenRawParams(value, prefix = '', out = {}) {
+    if (value === null || typeof value !== 'object') {
+        out[prefix] = value;
+        return out;
+    }
+    if (Array.isArray(value)) {
+        value.forEach((item, index) => flattenRawParams(item, `${prefix}[${index}]`, out));
+    } else {
+        Object.keys(value).forEach(key => {
+            flattenRawParams(value[key], prefix ? `${prefix}.${key}` : key, out);
+        });
+    }
+    return out;
+}
+
+function formatRawValue(value) {
+    if (value === '<absent>') return '（无）';
+    if (value === null) return 'null';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'object') return JSON.stringify(value);
+    return String(value);
+}
+
+function escapeRawHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+async function renderRawParams(version) {
+    const weaponId = rawDataState.weaponId;
+    const table = document.getElementById('raw-params-table');
+    const count = document.getElementById('raw-param-count');
+    if (!weaponId || !version) return;
+    table.innerHTML = `<tr><td colspan="2">${t('common.loading')}</td></tr>`;
+    count.textContent = '';
+    try {
+        const res = await fetch(rawMergePath(weaponId, version));
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        const params = flattenRawParams(data.GameParameters || data);
+        const keys = Object.keys(params).sort();
+        const rows = keys.map(key =>
+            `<tr><td>${escapeRawHtml(key)}</td><td>${escapeRawHtml(formatRawValue(params[key]))}</td></tr>`
+        ).join('');
+        table.innerHTML = `<thead><tr><th>${t('weapons.rawData.paramName')}</th><th>${t('weapons.rawData.paramValue')}</th></tr></thead><tbody>${rows}</tbody>`;
+        count.textContent = t('weapons.rawData.paramCount').replace('{n}', keys.length);
+    } catch (error) {
+        table.innerHTML = `<tr><td colspan="2">${t('weapons.rawData.noFile')}</td></tr>`;
+    }
+}
+
+async function renderRawChanges(weaponId) {
+    const list = document.getElementById('raw-changes-list');
+    list.innerHTML = t('common.loading');
+    try {
+        const res = await fetch(`./data/weapon_raw_changes/${weaponId}.json`);
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        const keys = Object.keys(data.params || {}).sort();
+        if (!keys.length) {
+            list.innerHTML = `<p class="raw-empty">${t('weapons.rawData.noChanges')}</p>`;
+            return;
+        }
+        list.innerHTML = keys.map(key => {
+            const points = data.params[key].map(([version, value]) =>
+                `<span>${escapeRawHtml(formatVersion(version))}=${escapeRawHtml(formatRawValue(value))}</span>`
+            ).join(' <span class="raw-arrow">→</span> ');
+            return `<div class="raw-change-row"><code>${escapeRawHtml(key)}</code><div class="raw-change-values">${points}</div></div>`;
+        }).join('');
+    } catch (error) {
+        list.innerHTML = `<p class="raw-empty">${t('weapons.rawData.noChanges')}</p>`;
+    }
 }
 
 // ================================

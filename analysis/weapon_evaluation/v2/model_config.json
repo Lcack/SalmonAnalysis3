@@ -1,17 +1,68 @@
 {
-  "version": "1110-model-v2-reference-definitions",
+  "version": "1200-model-v3-level8-mob",
   "fps": 60,
   "cohock_hp": 400,
   "mob_hp": [
-    400,
-    400,
-    100,
-    100,
-    100,
-    40,
-    40,
-    40
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    400.0,
+    400.0,
+    400.0,
+    400.0,
+    40.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    400.0,
+    400.0,
+    400.0,
+    400.0,
+    40.0
   ],
+  "density": 0.1,
+  "mob_columns": 5,
+  "mob_scenario": {
+    "level": 8,
+    "difficulty_percent": 333,
+    "source": "data/parameter/1200/misc/spl__CoopLevelsConfig.spl__CoopLevelsConfig.json",
+    "active_max_source": "Levels[8].Round[0].EnemyActiveMax2ndHalf",
+    "active_max": 30,
+    "weight_source": "Levels[8].ZakoAppearWeight",
+    "appearance_weight": {
+      "SakelienStandard": 10,
+      "SakelienLarge": 4,
+      "SakelienSmall": 1
+    },
+    "composition": {
+      "SakelienStandard(100HP)": 20,
+      "SakelienLarge(400HP)": 8,
+      "SakelienSmall(40HP)": 2
+    },
+    "columns": 5,
+    "spacing": 3.1622776601683795,
+    "spacing_basis": "SakelienLarge ModelAabb X 宽度 3.315（1200 ActorInfo.json），取整为3.16；不是实测队形间距",
+    "appearance_interval_frames": {
+      "1st_half": 30,
+      "2nd_half": 20
+    },
+    "appearance_interval_modeled": false,
+    "classification": "推测假设 最高危险度同屏上限与体型间距的组合，非实测队形"
+  },
   "boss_hp": [
     [
       300
@@ -30,7 +81,6 @@
       1200
     ]
   ],
-  "density": 0.04,
   "paint_overlap": 0.55,
   "hit_rate": 1,
   "score_min": 0.5,
@@ -74,7 +124,7 @@
   "painting_policy": "按用户统一熟练度前提 默认涂墙与涂地一致 爆破卡爆点视为已掌握",
   "approach_policy": "每个战斗块初始距离统一为profile.distance 使用实际选用模式射程 不借全局最远模式",
   "blaster_paint_discount": 1.0,
-  "confidence": "显式参数与定义高；固定模式资源排程中；涂墙等同涂地、极限射程和工作量情景低；不是原视频排名",
+  "confidence": "显式参数与定义高；Level 8同屏数量与权重来自解包配置，间距按敌人包围盒近似；涂墙等同涂地、极限射程和工作量情景低；不是原视频排名",
   "overall_policy": {
     "version": "1110-task-overall-v1",
     "method": "三类工作量的共享墨箱与逐动作退出时间模型，不是六维雷达分数的直接均分",
@@ -120,7 +170,7 @@
         "equals": 5.0
       }
     ],
-    "write_policy": "总分层只更新63把普通武器的overall和tier；六维仅另允许mechanism_corrections.json明列的LACT Range修正，其余425维保持；8熊和2随机从当次current原封保留",
+    "write_policy": "总分层更新63把普通武器的overall和tier；六维按Level 8清杂场景重算并写入71把评估武器（8熊同步重算六维，但保留其overall和tier）；2条随机占位记录完全不动；LACT-450的Range机制修正值3.2保留",
     "mechanism_corrections_config": "mechanism_corrections.json",
     "historical_manual_baseline": "weapon_data.before_v2.json",
     "publication_baseline": "weapon_data.before_overall.json",

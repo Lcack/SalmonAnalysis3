@@ -6,23 +6,44 @@
     "Killing": 63,
     "Range": 64,
     "Inking": 2,
-    "Ink Efficiency": 47,
-    "Mob Clearing": 61,
+    "Ink Efficiency": 46,
+    "Mob Clearing": 65,
     "Endlag": 64
   },
   "source_hashes": 205,
   "ordinary_overall_tier_applied": 63,
   "bear_objects_preserved": 8,
   "random_objects_preserved": 2,
-  "dimensions_unchanged": 425,
-  "dimension_mechanism_changes": [
-    [
-      "Stringer_Short_Coop",
-      "Range",
-      3.7,
-      3.2
-    ]
-  ],
+  "dimensions_recomputed": 426,
+  "dimensions_changed": 74,
+  "dimension_changes": 75,
+  "mob_scenario": {
+    "level": 8,
+    "difficulty_percent": 333,
+    "source": "data/parameter/1200/misc/spl__CoopLevelsConfig.spl__CoopLevelsConfig.json",
+    "active_max_source": "Levels[8].Round[0].EnemyActiveMax2ndHalf",
+    "active_max": 30,
+    "weight_source": "Levels[8].ZakoAppearWeight",
+    "appearance_weight": {
+      "SakelienStandard": 10,
+      "SakelienLarge": 4,
+      "SakelienSmall": 1
+    },
+    "composition": {
+      "SakelienStandard(100HP)": 20,
+      "SakelienLarge(400HP)": 8,
+      "SakelienSmall(40HP)": 2
+    },
+    "columns": 5,
+    "spacing": 3.1622776601683795,
+    "spacing_basis": "SakelienLarge ModelAabb X 宽度 3.315（1200 ActorInfo.json），取整为3.16；不是实测队形间距",
+    "appearance_interval_frames": {
+      "1st_half": 30,
+      "2nd_half": 20
+    },
+    "appearance_interval_modeled": false,
+    "classification": "推测假设 最高危险度同屏上限与体型间距的组合，非实测队形"
+  },
   "mechanism_version": "1110-mechanism-correction-20261104-lact-no-detonation-v1",
   "overall_version": "1110-task-overall-v1",
   "overall_write_summary": {
@@ -30,10 +51,12 @@
     "ordinary_applied": 63,
     "ordinary_changed": 58,
     "ordinary_score_changed": 58,
-    "ordinary_tier_changed": 41,
+    "ordinary_tier_changed": 37,
     "bear_preserved": 8,
     "random_preserved": 2,
-    "dimensions_unchanged": 425,
+    "dimensions_total": 426,
+    "dimensions_changed": 74,
+    "dimensions_unchanged": 352,
     "mechanism_dimension_corrections": [
       {
         "id": "Stringer_Short_Coop",
@@ -46,7 +69,10 @@
   "checks": [
     "five_hp_sum",
     "two_phase_no_overkill_carry",
-    "fixed_2_3_3_group",
+    "level8_30_target_mob_scenario",
+    "level8_weight_composition",
+    "level8_spacing_from_large_aabb",
+    "six_dimensions_recomputed",
     "exclude_crush_ink_efficiency",
     "same_skill_wall_equals_floor",
     "source_hashes",
@@ -54,13 +80,11 @@
     "atomic_charge_refills",
     "mode_specific_exits",
     "cold_start_paint",
-    "product_write_scope",
-    "ordinary_only_overall_tier",
-    "bear_random_full_object_preservation",
-    "frozen_425_dimensions_with_separate_LACT_Range_correction",
+    "ordinary_overall_tier_write",
+    "bear_overall_tier_preserved",
     "LACT_no_detonation_3_modes",
     "LACT_source_paint_and_no_blast_range",
-    "all_63_overall_tiers_unchanged_from_mechanism_baseline",
+    "LACT_range_mechanism_value",
     "unrounded_scenario_mean",
     "one_to_five_scale",
     "tier_boundaries_after_rounding"

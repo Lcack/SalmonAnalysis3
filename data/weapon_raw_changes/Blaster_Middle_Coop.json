@@ -1,0 +1,95 @@
+{
+ "weapon": "Blaster_Middle_Coop",
+ "versions": [
+  "099",
+  "100",
+  "110",
+  "111",
+  "120",
+  "200",
+  "210",
+  "300",
+  "310",
+  "400",
+  "410",
+  "500",
+  "510",
+  "520",
+  "600",
+  "610",
+  "700",
+  "710",
+  "720",
+  "800",
+  "810",
+  "900",
+  "910",
+  "920",
+  "930",
+  "1000",
+  "1010",
+  "1100",
+  "1101",
+  "1110",
+  "1120",
+  "1130",
+  "1200"
+ ],
+ "param_count": 117,
+ "params": {
+  "BlastParam.KnockBackParam.Distance": [
+   [
+    "099",
+    3.3
+   ],
+   [
+    "1100",
+    3.5
+   ]
+  ],
+  "WeaponParam.InkRecoverStop": [
+   [
+    "099",
+    60
+   ],
+   [
+    "810",
+    57
+   ]
+  ],
+  "spl__SpawnBulletAdditionMovePlayerParam.ZRate": [
+   [
+    "099",
+    2.0
+   ],
+   [
+    "1200",
+    1.0
+   ]
+  ],
+  "WeaponParam.PostDelayFrame_Blaster": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "1100",
+    21
+   ],
+   [
+    "1120",
+    22
+   ]
+  ],
+  "BlasterBurstParam.ShotCollisionHitRadiusRate": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "1101",
+    0.4234
+   ]
+  ]
+ }
+}

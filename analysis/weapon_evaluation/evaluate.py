@@ -1,6 +1,6 @@
-"""Reproducible parameter-based Salmon Run six-axis model, snapshot 1110.
+"""Reproducible parameter-based Salmon Run six-axis model, snapshot 1200.
 
-Run from the repository root: python analysis/weapon_evaluation/evaluate.py --write
+Run from the repository root: python analysis/weapon_evaluation/evaluate.py
 No match telemetry is fitted. Scenario assumptions are exported, never game facts.
 """
 from __future__ import annotations
@@ -11,9 +11,9 @@ from extract_common import extract as extract_common
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = pathlib.Path(__file__).resolve().parent
 DATA = ROOT/'data/weapon_data.json'
-PARAM = ROOT/'data/weapon_data_1110'
+PARAM = ROOT/'data/weapon_data_1200'
 AXES = ['Killing','Range','Inking','Ink Efficiency','Mob Clearing','Endlag']
-CONFIG = dict(version='1110-model-v1', fps=60, cohock_hp=400,
+CONFIG = dict(version='1200-model-v1', fps=60, cohock_hp=400,
               mob_hp=[40,100], density=.04, group_cap=8,
               paint_overlap=.55, hit_rate=1.0, ordinary_anchor_quantiles=[.05,.95],
               score_min=.5, score_max=5.0, higher_is_better=True,
@@ -21,6 +21,11 @@ CONFIG = dict(version='1110-model-v1', fps=60, cohock_hp=400,
 
 
 def read(p): return json.loads(p.read_text(encoding='utf-8-sig'))
+
+
+def semantic_sha(p):
+    canonical=json.dumps(read(p),ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
+    return hashlib.sha256(canonical.encode('utf-8')).hexdigest()
 
 
 def merge(base,over):
@@ -200,6 +205,7 @@ def run(write=False):
         relevant=[s['scores'] for s in sweeps if s['id']==r['id']]+[r['scores']]
         r['sensitivity_envelope']={a:[min(s[a] for s in relevant),max(s[a] for s in relevant)] for a in AXES}
     result=dict(config=CONFIG,calibration=anchor,weapons=rows,source_manifest=files,
+                source_semantic_manifest={p:semantic_sha(ROOT/p) for p in files},
                 sensitivity=sweeps,excluded=[k for k,v in data['weapon'].items() if v['type']=='?'])
     (OUT/'evaluation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     (OUT/'model_config.json').write_text(json.dumps(CONFIG,ensure_ascii=False,indent=2)+'\n',encoding='utf8')

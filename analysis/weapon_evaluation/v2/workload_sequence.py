@@ -13,10 +13,10 @@ import math
 
 try:
     from .scenarios import (_Schedule, _fixed_target, _fixed_mob, paint_task,
-                            nth_frame, _events)
+                            nth_frame, _events, MOB_COLUMNS, MOB_DENSITY)
 except ImportError:
     from scenarios import (_Schedule, _fixed_target, _fixed_mob, paint_task,
-                           nth_frame, _events)
+                           nth_frame, _events, MOB_COLUMNS, MOB_DENSITY)
 
 EPS = 1e-9
 
@@ -58,8 +58,9 @@ def _seed_plan(block, remaining, pending_lock, refill_frames, max_actions):
         phases = [float(phases)] if isinstance(phases, (int, float)) else [float(v) for v in phases]
         return _fixed_target(mode, phases, **kw)
     if block["kind"] == "mob":
-        return _fixed_mob(mode, float(block.get("density", .04)),
-                          block.get("layout", "grid"), **kw)
+        return _fixed_mob(mode, float(block.get("density", MOB_DENSITY)),
+                          block.get("layout", "grid"),
+                          columns=int(block.get("columns", MOB_COLUMNS)), **kw)
     if block["kind"] == "paint":
         return paint_task(mode, float(block["area"]), float(block["area_per_action"]), **kw)
     raise ValueError("block.kind must be target, mob or paint")

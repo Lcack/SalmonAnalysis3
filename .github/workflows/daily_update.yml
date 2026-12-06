@@ -31,7 +31,7 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add data/coop_schedule.json
+          git add data/coop_schedule.json data/history_bigrun.json data/history_EggstraWork.json
           git commit -m "自动更新打工场次: $(date)" || echo "没有新数据需要提交"
           git push
 

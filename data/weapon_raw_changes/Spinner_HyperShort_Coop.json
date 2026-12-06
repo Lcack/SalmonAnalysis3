@@ -1,0 +1,68 @@
+{
+ "weapon": "Spinner_HyperShort_Coop",
+ "versions": [
+  "500",
+  "510",
+  "520",
+  "600",
+  "610",
+  "700",
+  "710",
+  "720",
+  "800",
+  "810",
+  "900",
+  "910",
+  "920",
+  "930",
+  "1000",
+  "1010",
+  "1100",
+  "1101",
+  "1110",
+  "1120",
+  "1130",
+  "1200"
+ ],
+ "param_count": 99,
+ "params": {
+  "SplashSpawnParam.SpawnBetweenLength": [
+   [
+    "500",
+    30.0
+   ],
+   [
+    "600",
+    22.0
+   ],
+   [
+    "900",
+    24.0
+   ]
+  ],
+  "SplashSpawnParam.SpawnNum": [
+   [
+    "500",
+    0.5
+   ],
+   [
+    "600",
+    0.75
+   ],
+   [
+    "900",
+    0.6
+   ]
+  ],
+  "SplashSpawnParam.ForceSpawnNearestAddNumArray[0]": [
+   [
+    "500",
+    "<absent>"
+   ],
+   [
+    "600",
+    5
+   ]
+  ]
+ }
+}

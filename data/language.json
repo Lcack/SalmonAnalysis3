@@ -117,6 +117,18 @@
         "Ink Efficiency": "墨水效率",
         "Mob Clearing": "清杂能力",
         "Endlag": "射击硬直"
+      },
+      "rawData": {
+        "button": "原始数据",
+        "title": "原始数据",
+        "version": "版本",
+        "params": "原始参数",
+        "changes": "随版本变化的参数",
+        "paramName": "参数名",
+        "paramValue": "参数值",
+        "noChanges": "该武器在各版本中没有参数变化",
+        "noFile": "该版本没有参数文件",
+        "paramCount": "共 {n} 个参数"
       }
     },
     "common": {
@@ -244,6 +256,18 @@
         "A": "A",
         "B": "B",
         "C": "C"
+      },
+      "rawData": {
+        "button": "Raw Data",
+        "title": "Raw Data",
+        "version": "Version",
+        "params": "Raw Parameters",
+        "changes": "Parameters Changed Across Versions",
+        "paramName": "Parameter",
+        "paramValue": "Value",
+        "noChanges": "No parameter changes across versions",
+        "noFile": "No parameter file in this version",
+        "paramCount": "{n} parameters"
       }
     },
     "common": {
@@ -371,6 +395,18 @@
         "A": "A",
         "B": "B",
         "C": "C"
+      },
+      "rawData": {
+        "button": "生データ",
+        "title": "生データ",
+        "version": "バージョン",
+        "params": "生パラメータ",
+        "changes": "バージョン間で変化したパラメータ",
+        "paramName": "パラメータ名",
+        "paramValue": "値",
+        "noChanges": "この武器はバージョン間でパラメータ変化がありません",
+        "noFile": "このバージョンにはパラメータファイルがありません",
+        "paramCount": "全 {n} パラメータ"
       }
     },
     "common": {

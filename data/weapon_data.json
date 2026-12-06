@@ -15,7 +15,7 @@
                     "Range": 0.6,
                     "Inking": 4.0,
                     "Ink Efficiency": 0.5,
-                    "Mob Clearing": 3.3,
+                    "Mob Clearing": 3.9,
                     "Endlag": 3.6
                 }
             }
@@ -55,7 +55,7 @@
                     "Range": 1.6,
                     "Inking": 3.3,
                     "Ink Efficiency": 4.4,
-                    "Mob Clearing": 5.0,
+                    "Mob Clearing": 4.1,
                     "Endlag": 4.4
                 }
             }
@@ -95,7 +95,7 @@
                     "Range": 0.5,
                     "Inking": 2.6,
                     "Ink Efficiency": 4.5,
-                    "Mob Clearing": 2.5,
+                    "Mob Clearing": 1.7,
                     "Endlag": 1.4
                 }
             }
@@ -115,7 +115,7 @@
                     "Range": 2.4,
                     "Inking": 3.4,
                     "Ink Efficiency": 2.5,
-                    "Mob Clearing": 3.4,
+                    "Mob Clearing": 2.1,
                     "Endlag": 2.1
                 }
             }
@@ -135,7 +135,7 @@
                     "Range": 3.7,
                     "Inking": 3.6,
                     "Ink Efficiency": 0.5,
-                    "Mob Clearing": 4.6,
+                    "Mob Clearing": 3.0,
                     "Endlag": 0.6
                 }
             }
@@ -155,7 +155,7 @@
                     "Range": 5.0,
                     "Inking": 4.0,
                     "Ink Efficiency": 3.5,
-                    "Mob Clearing": 5.0,
+                    "Mob Clearing": 4.4,
                     "Endlag": 2.3
                 }
             }
@@ -168,14 +168,14 @@
             "name_jp": "Rブラスターエリート",
             "image": "images/weapon_flat/Path_Wst_Blaster_LightLong_00.png",
             "rating": {
-                "overall": 1.3,
-                "tier": "C",
+                "overall": 2.7,
+                "tier": "B",
                 "dimensions": {
                     "Killing": 0.6,
                     "Range": 3.6,
                     "Inking": 1.3,
                     "Ink Efficiency": 1.5,
-                    "Mob Clearing": 0.6,
+                    "Mob Clearing": 2.3,
                     "Endlag": 1.0
                 }
             }
@@ -188,14 +188,14 @@
             "name_jp": "クラッシュブラスター",
             "image": "images/weapon_flat/Path_Wst_Blaster_LightShort_00.png",
             "rating": {
-                "overall": 1.2,
-                "tier": "C",
+                "overall": 3.1,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 0.7,
                     "Range": 1.4,
                     "Inking": 1.8,
                     "Ink Efficiency": 1.1,
-                    "Mob Clearing": 1.4,
+                    "Mob Clearing": 3.0,
                     "Endlag": 1.0
                 }
             }
@@ -208,14 +208,14 @@
             "name_jp": "ラピッドブラスター",
             "image": "images/weapon_flat/Path_Wst_Blaster_Light_00.png",
             "rating": {
-                "overall": 1.5,
-                "tier": "C",
+                "overall": 3.1,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 0.5,
                     "Range": 3.0,
                     "Inking": 1.5,
                     "Ink Efficiency": 1.6,
-                    "Mob Clearing": 1.1,
+                    "Mob Clearing": 2.8,
                     "Endlag": 1.0
                 }
             }
@@ -228,14 +228,14 @@
             "name_jp": "ロングブラスター",
             "image": "images/weapon_flat/Path_Wst_Blaster_Long_00.png",
             "rating": {
-                "overall": 1.0,
-                "tier": "C",
+                "overall": 3.7,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 1.4,
                     "Range": 2.7,
                     "Inking": 0.5,
                     "Ink Efficiency": 3.3,
-                    "Mob Clearing": 0.5,
+                    "Mob Clearing": 4.2,
                     "Endlag": 0.5
                 }
             }
@@ -248,15 +248,15 @@
             "name_jp": "ホットブラスター",
             "image": "images/weapon_flat/Path_Wst_Blaster_Middle_00.png",
             "rating": {
-                "overall": 1.1,
-                "tier": "C",
+                "overall": 3.2,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 1.0,
                     "Range": 1.5,
                     "Inking": 0.6,
                     "Ink Efficiency": 2.5,
-                    "Mob Clearing": 0.5,
-                    "Endlag": 0.9
+                    "Mob Clearing": 3.7,
+                    "Endlag": 0.8
                 }
             }
         },
@@ -268,14 +268,14 @@
             "name_jp": "S-BLAST92",
             "image": "images/weapon_flat/Path_Wst_Blaster_Precision_00.png",
             "rating": {
-                "overall": 1.8,
-                "tier": "C",
+                "overall": 4.4,
+                "tier": "S",
                 "dimensions": {
                     "Killing": 3.6,
                     "Range": 2.5,
                     "Inking": 0.5,
                     "Ink Efficiency": 3.9,
-                    "Mob Clearing": 0.5,
+                    "Mob Clearing": 4.4,
                     "Endlag": 0.5
                 }
             }
@@ -288,14 +288,14 @@
             "name_jp": "ノヴァブラスター",
             "image": "images/weapon_flat/Path_Wst_Blaster_Short_00.png",
             "rating": {
-                "overall": 1.7,
-                "tier": "C",
+                "overall": 4.0,
+                "tier": "S",
                 "dimensions": {
                     "Killing": 2.1,
                     "Range": 0.8,
                     "Inking": 1.2,
                     "Ink Efficiency": 3.3,
-                    "Mob Clearing": 1.4,
+                    "Mob Clearing": 4.4,
                     "Endlag": 0.5
                 }
             }
@@ -308,14 +308,14 @@
             "name_jp": "フィンセント",
             "image": "images/weapon_flat/Path_Wst_Brush_Heavy_00.png",
             "rating": {
-                "overall": 3.6,
-                "tier": "A",
+                "overall": 4.0,
+                "tier": "S",
                 "dimensions": {
                     "Killing": 5.0,
                     "Range": 1.4,
                     "Inking": 4.3,
                     "Ink Efficiency": 1.9,
-                    "Mob Clearing": 4.5,
+                    "Mob Clearing": 2.4,
                     "Endlag": 0.9
                 }
             }
@@ -328,14 +328,14 @@
             "name_jp": "パブロ",
             "image": "images/weapon_flat/Path_Wst_Brush_Mini_00.png",
             "rating": {
-                "overall": 2.8,
+                "overall": 2.6,
                 "tier": "B",
                 "dimensions": {
                     "Killing": 2.7,
                     "Range": 0.5,
                     "Inking": 5.0,
                     "Ink Efficiency": 0.8,
-                    "Mob Clearing": 3.3,
+                    "Mob Clearing": 1.6,
                     "Endlag": 1.8
                 }
             }
@@ -348,14 +348,14 @@
             "name_jp": "ホクサイ",
             "image": "images/weapon_flat/Path_Wst_Brush_Normal_00.png",
             "rating": {
-                "overall": 2.9,
+                "overall": 2.6,
                 "tier": "B",
                 "dimensions": {
                     "Killing": 2.8,
                     "Range": 1.8,
                     "Inking": 4.9,
                     "Ink Efficiency": 0.5,
-                    "Mob Clearing": 3.4,
+                    "Mob Clearing": 1.6,
                     "Endlag": 1.3
                 }
             }
@@ -368,14 +368,14 @@
             "name_jp": "ソイチューバー",
             "image": "images/weapon_flat/Path_Wst_Charger_Keeper_00.png",
             "rating": {
-                "overall": 2.7,
-                "tier": "B",
+                "overall": 3.8,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 2.2,
                     "Range": 3.4,
                     "Inking": 1.2,
                     "Ink Efficiency": 4.2,
-                    "Mob Clearing": 2.8,
+                    "Mob Clearing": 3.1,
                     "Endlag": 1.5
                 }
             }
@@ -388,14 +388,14 @@
             "name_jp": "14式竹筒銃・甲",
             "image": "images/weapon_flat/Path_Wst_Charger_Light_00.png",
             "rating": {
-                "overall": 1.9,
+                "overall": 1.8,
                 "tier": "C",
                 "dimensions": {
                     "Killing": 2.3,
                     "Range": 3.3,
                     "Inking": 0.5,
                     "Ink Efficiency": 2.5,
-                    "Mob Clearing": 2.1,
+                    "Mob Clearing": 1.6,
                     "Endlag": 1.5
                 }
             }
@@ -408,14 +408,14 @@
             "name_jp": "リッター4K",
             "image": "images/weapon_flat/Path_Wst_Charger_Long_00.png",
             "rating": {
-                "overall": 2.2,
-                "tier": "B",
+                "overall": 3.7,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 2.0,
                     "Range": 5.0,
                     "Inking": 0.5,
                     "Ink Efficiency": 0.8,
-                    "Mob Clearing": 4.0,
+                    "Mob Clearing": 3.9,
                     "Endlag": 1.5
                 }
             }
@@ -428,14 +428,14 @@
             "name_jp": "スプラチャージャー",
             "image": "images/weapon_flat/Path_Wst_Charger_Normal_00.png",
             "rating": {
-                "overall": 1.2,
-                "tier": "C",
+                "overall": 2.5,
+                "tier": "B",
                 "dimensions": {
                     "Killing": 1.0,
                     "Range": 4.3,
                     "Inking": 0.5,
                     "Ink Efficiency": 0.5,
-                    "Mob Clearing": 2.8,
+                    "Mob Clearing": 3.4,
                     "Endlag": 1.5
                 }
             }
@@ -448,14 +448,14 @@
             "name_jp": "R-PEN/5H",
             "image": "images/weapon_flat/Path_Wst_Charger_Pencil_00.png",
             "rating": {
-                "overall": 2.2,
-                "tier": "B",
+                "overall": 1.6,
+                "tier": "C",
                 "dimensions": {
                     "Killing": 2.6,
                     "Range": 4.6,
                     "Inking": 1.2,
                     "Ink Efficiency": 2.2,
-                    "Mob Clearing": 2.2,
+                    "Mob Clearing": 1.2,
                     "Endlag": 1.5
                 }
             }
@@ -468,14 +468,14 @@
             "name_jp": "スクイックリンα",
             "image": "images/weapon_flat/Path_Wst_Charger_Quick_00.png",
             "rating": {
-                "overall": 2.7,
-                "tier": "B",
+                "overall": 4.3,
+                "tier": "S",
                 "dimensions": {
                     "Killing": 2.4,
                     "Range": 2.6,
                     "Inking": 0.5,
                     "Ink Efficiency": 1.9,
-                    "Mob Clearing": 3.8,
+                    "Mob Clearing": 5.0,
                     "Endlag": 1.5
                 }
             }
@@ -488,14 +488,14 @@
             "name_jp": "デュアルスイーパー",
             "image": "images/weapon_flat/Path_Wst_Maneuver_Dual_00.png",
             "rating": {
-                "overall": 3.9,
+                "overall": 3.2,
                 "tier": "A",
                 "dimensions": {
                     "Killing": 1.8,
                     "Range": 3.8,
                     "Inking": 4.4,
                     "Ink Efficiency": 2.3,
-                    "Mob Clearing": 2.6,
+                    "Mob Clearing": 1.7,
                     "Endlag": 3.6
                 }
             }
@@ -508,14 +508,14 @@
             "name_jp": "ケルビン525",
             "image": "images/weapon_flat/Path_Wst_Maneuver_Gallon_00.png",
             "rating": {
-                "overall": 4.4,
-                "tier": "S",
+                "overall": 3.9,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 3.1,
                     "Range": 4.5,
                     "Inking": 3.5,
                     "Ink Efficiency": 3.0,
-                    "Mob Clearing": 3.8,
+                    "Mob Clearing": 2.5,
                     "Endlag": 3.6
                 }
             }
@@ -528,14 +528,14 @@
             "name_jp": "ガエンFF",
             "image": "images/weapon_flat/Path_Wst_Maneuver_Long_00.png",
             "rating": {
-                "overall": 4.1,
+                "overall": 4.0,
                 "tier": "S",
                 "dimensions": {
                     "Killing": 4.1,
                     "Range": 4.6,
                     "Inking": 5.0,
                     "Ink Efficiency": 1.9,
-                    "Mob Clearing": 5.0,
+                    "Mob Clearing": 3.2,
                     "Endlag": 3.6
                 }
             }
@@ -548,14 +548,14 @@
             "name_jp": "スプラマニューバー",
             "image": "images/weapon_flat/Path_Wst_Maneuver_Normal_00.png",
             "rating": {
-                "overall": 4.2,
-                "tier": "S",
+                "overall": 3.9,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 3.2,
                     "Range": 2.7,
                     "Inking": 4.3,
                     "Ink Efficiency": 2.6,
-                    "Mob Clearing": 3.9,
+                    "Mob Clearing": 2.6,
                     "Endlag": 3.6
                 }
             }
@@ -575,7 +575,7 @@
                     "Range": 1.2,
                     "Inking": 4.7,
                     "Ink Efficiency": 3.9,
-                    "Mob Clearing": 5.0,
+                    "Mob Clearing": 4.3,
                     "Endlag": 3.6
                 }
             }
@@ -588,14 +588,14 @@
             "name_jp": "クアッドホッパーブラック",
             "image": "images/weapon_flat/Path_Wst_Maneuver_Stepper_00.png",
             "rating": {
-                "overall": 3.4,
+                "overall": 3.0,
                 "tier": "A",
                 "dimensions": {
                     "Killing": 2.0,
                     "Range": 3.4,
                     "Inking": 4.0,
                     "Ink Efficiency": 2.3,
-                    "Mob Clearing": 2.9,
+                    "Mob Clearing": 1.9,
                     "Endlag": 3.6
                 }
             }
@@ -615,7 +615,7 @@
                     "Range": 0.5,
                     "Inking": 1.5,
                     "Ink Efficiency": 2.9,
-                    "Mob Clearing": 1.6,
+                    "Mob Clearing": 1.1,
                     "Endlag": 1.9
                 }
             }
@@ -628,8 +628,8 @@
             "name_jp": "ダイナモローラー",
             "image": "images/weapon_flat/Path_Wst_Roller_Heavy_00.png",
             "rating": {
-                "overall": 1.6,
-                "tier": "C",
+                "overall": 4.0,
+                "tier": "S",
                 "dimensions": {
                     "Killing": 0.5,
                     "Range": 2.8,
@@ -648,14 +648,14 @@
             "name_jp": "ヴァリアブルローラー",
             "image": "images/weapon_flat/Path_Wst_Roller_Hunter_00.png",
             "rating": {
-                "overall": 1.3,
+                "overall": 1.1,
                 "tier": "C",
                 "dimensions": {
                     "Killing": 1.9,
                     "Range": 0.6,
                     "Inking": 1.2,
                     "Ink Efficiency": 1.8,
-                    "Mob Clearing": 1.3,
+                    "Mob Clearing": 0.6,
                     "Endlag": 1.6
                 }
             }
@@ -668,14 +668,14 @@
             "name_jp": "スプラローラー",
             "image": "images/weapon_flat/Path_Wst_Roller_Normal_00.png",
             "rating": {
-                "overall": 1.4,
+                "overall": 1.0,
                 "tier": "C",
                 "dimensions": {
                     "Killing": 1.5,
                     "Range": 0.5,
                     "Inking": 1.8,
                     "Ink Efficiency": 1.8,
-                    "Mob Clearing": 1.1,
+                    "Mob Clearing": 0.5,
                     "Endlag": 1.6
                 }
             }
@@ -695,7 +695,7 @@
                     "Range": 0.5,
                     "Inking": 2.5,
                     "Ink Efficiency": 0.5,
-                    "Mob Clearing": 0.6,
+                    "Mob Clearing": 0.5,
                     "Endlag": 1.9
                 }
             }
@@ -708,14 +708,14 @@
             "name_jp": "デンタルワイパーミント",
             "image": "images/weapon_flat/Path_Wst_Saber_Heavy_00.png",
             "rating": {
-                "overall": 2.8,
-                "tier": "B",
+                "overall": 4.7,
+                "tier": "S",
                 "dimensions": {
                     "Killing": 4.0,
                     "Range": 2.5,
                     "Inking": 2.0,
                     "Ink Efficiency": 4.5,
-                    "Mob Clearing": 3.8,
+                    "Mob Clearing": 5.0,
                     "Endlag": 0.6
                 }
             }
@@ -728,14 +728,14 @@
             "name_jp": "ドライブワイパー",
             "image": "images/weapon_flat/Path_Wst_Saber_Lite_00.png",
             "rating": {
-                "overall": 2.9,
-                "tier": "B",
+                "overall": 4.7,
+                "tier": "S",
                 "dimensions": {
                     "Killing": 5.0,
                     "Range": 2.9,
                     "Inking": 2.0,
                     "Ink Efficiency": 5.0,
-                    "Mob Clearing": 3.0,
+                    "Mob Clearing": 4.6,
                     "Endlag": 1.9
                 }
             }
@@ -748,14 +748,14 @@
             "name_jp": "ジムワイパー",
             "image": "images/weapon_flat/Path_Wst_Saber_Normal_00.png",
             "rating": {
-                "overall": 3.4,
-                "tier": "A",
+                "overall": 4.7,
+                "tier": "S",
                 "dimensions": {
                     "Killing": 5.0,
                     "Range": 3.9,
                     "Inking": 1.7,
                     "Ink Efficiency": 4.1,
-                    "Mob Clearing": 4.0,
+                    "Mob Clearing": 4.6,
                     "Endlag": 2.1
                 }
             }
@@ -768,14 +768,14 @@
             "name_jp": "スパイガジェット",
             "image": "images/weapon_flat/Path_Wst_Shelter_Compact_00.png",
             "rating": {
-                "overall": 3.0,
-                "tier": "A",
+                "overall": 2.7,
+                "tier": "B",
                 "dimensions": {
                     "Killing": 2.8,
                     "Range": 2.3,
                     "Inking": 1.7,
                     "Ink Efficiency": 3.2,
-                    "Mob Clearing": 2.3,
+                    "Mob Clearing": 1.6,
                     "Endlag": 1.0
                 }
             }
@@ -788,14 +788,14 @@
             "name_jp": "24式張替傘・甲",
             "image": "images/weapon_flat/Path_Wst_Shelter_Focus_00.png",
             "rating": {
-                "overall": 2.7,
+                "overall": 2.4,
                 "tier": "B",
                 "dimensions": {
                     "Killing": 3.1,
                     "Range": 2.7,
                     "Inking": 1.5,
                     "Ink Efficiency": 3.4,
-                    "Mob Clearing": 2.1,
+                    "Mob Clearing": 1.5,
                     "Endlag": 0.6
                 }
             }
@@ -808,14 +808,14 @@
             "name_jp": "パラシェルター",
             "image": "images/weapon_flat/Path_Wst_Shelter_Normal_00.png",
             "rating": {
-                "overall": 2.9,
+                "overall": 2.4,
                 "tier": "B",
                 "dimensions": {
                     "Killing": 3.0,
                     "Range": 1.8,
                     "Inking": 1.7,
                     "Ink Efficiency": 4.5,
-                    "Mob Clearing": 1.7,
+                    "Mob Clearing": 1.3,
                     "Endlag": 1.0
                 }
             }
@@ -828,8 +828,8 @@
             "name_jp": "キャンピングシェルター",
             "image": "images/weapon_flat/Path_Wst_Shelter_Wide_00.png",
             "rating": {
-                "overall": 2.0,
-                "tier": "B",
+                "overall": 1.0,
+                "tier": "C",
                 "dimensions": {
                     "Killing": 4.1,
                     "Range": 3.4,
@@ -848,14 +848,14 @@
             "name_jp": "プロモデラーMG",
             "image": "images/weapon_flat/Path_Wst_Shooter_Blaze_00.png",
             "rating": {
-                "overall": 4.4,
+                "overall": 4.0,
                 "tier": "S",
                 "dimensions": {
                     "Killing": 2.7,
                     "Range": 1.9,
                     "Inking": 5.0,
                     "Ink Efficiency": 3.1,
-                    "Mob Clearing": 3.5,
+                    "Mob Clearing": 2.2,
                     "Endlag": 5.0
                 }
             }
@@ -868,14 +868,14 @@
             "name_jp": "プライムシューター",
             "image": "images/weapon_flat/Path_Wst_Shooter_Expert_00.png",
             "rating": {
-                "overall": 3.9,
+                "overall": 3.1,
                 "tier": "A",
                 "dimensions": {
                     "Killing": 2.3,
                     "Range": 3.8,
                     "Inking": 3.8,
                     "Ink Efficiency": 1.3,
-                    "Mob Clearing": 3.2,
+                    "Mob Clearing": 1.5,
                     "Endlag": 4.4
                 }
             }
@@ -888,14 +888,14 @@
             "name_jp": "わかばシューター",
             "image": "images/weapon_flat/Path_Wst_Shooter_First_00.png",
             "rating": {
-                "overall": 4.5,
+                "overall": 4.1,
                 "tier": "S",
                 "dimensions": {
                     "Killing": 2.3,
                     "Range": 1.9,
                     "Inking": 4.9,
                     "Ink Efficiency": 4.2,
-                    "Mob Clearing": 3.2,
+                    "Mob Clearing": 2.6,
                     "Endlag": 5.0
                 }
             }
@@ -908,14 +908,14 @@
             "name_jp": "ボトルガイザー",
             "image": "images/weapon_flat/Path_Wst_Shooter_Flash_00.png",
             "rating": {
-                "overall": 4.2,
-                "tier": "S",
+                "overall": 3.7,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 3.1,
                     "Range": 4.6,
                     "Inking": 3.9,
                     "Ink Efficiency": 2.3,
-                    "Mob Clearing": 4.0,
+                    "Mob Clearing": 2.1,
                     "Endlag": 5.0
                 }
             }
@@ -928,14 +928,14 @@
             "name_jp": ".52ガロン",
             "image": "images/weapon_flat/Path_Wst_Shooter_Gravity_00.png",
             "rating": {
-                "overall": 4.2,
-                "tier": "S",
+                "overall": 3.9,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 2.5,
                     "Range": 2.3,
-                    "Inking": 3.8,
+                    "Inking": 3.7,
                     "Ink Efficiency": 2.5,
-                    "Mob Clearing": 3.5,
+                    "Mob Clearing": 2.3,
                     "Endlag": 5.0
                 }
             }
@@ -948,14 +948,14 @@
             "name_jp": ".96ガロン",
             "image": "images/weapon_flat/Path_Wst_Shooter_Heavy_00.png",
             "rating": {
-                "overall": 4.8,
-                "tier": "S",
+                "overall": 3.9,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 3.7,
                     "Range": 4.1,
                     "Inking": 4.1,
                     "Ink Efficiency": 2.2,
-                    "Mob Clearing": 3.5,
+                    "Mob Clearing": 2.2,
                     "Endlag": 4.4
                 }
             }
@@ -968,14 +968,14 @@
             "name_jp": "ジェットスイーパー",
             "image": "images/weapon_flat/Path_Wst_Shooter_Long_00.png",
             "rating": {
-                "overall": 3.7,
-                "tier": "A",
+                "overall": 2.8,
+                "tier": "B",
                 "dimensions": {
                     "Killing": 1.8,
                     "Range": 4.8,
                     "Inking": 4.1,
-                    "Ink Efficiency": 0.9,
-                    "Mob Clearing": 2.9,
+                    "Ink Efficiency": 1.1,
+                    "Mob Clearing": 1.4,
                     "Endlag": 4.4
                 }
             }
@@ -988,14 +988,14 @@
             "name_jp": "スプラシューター",
             "image": "images/weapon_flat/Path_Wst_Shooter_Normal_00.png",
             "rating": {
-                "overall": 4.1,
-                "tier": "S",
+                "overall": 3.7,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 2.7,
                     "Range": 2.0,
                     "Inking": 4.0,
                     "Ink Efficiency": 2.4,
-                    "Mob Clearing": 3.3,
+                    "Mob Clearing": 2.2,
                     "Endlag": 4.4
                 }
             }
@@ -1008,14 +1008,14 @@
             "name_jp": "シャープマーカー",
             "image": "images/weapon_flat/Path_Wst_Shooter_Precision_00.png",
             "rating": {
-                "overall": 3.7,
+                "overall": 3.6,
                 "tier": "A",
                 "dimensions": {
-                    "Killing": 2.3,
+                    "Killing": 2.4,
                     "Range": 1.9,
                     "Inking": 4.6,
-                    "Ink Efficiency": 2.1,
-                    "Mob Clearing": 3.2,
+                    "Ink Efficiency": 2.2,
+                    "Mob Clearing": 2.2,
                     "Endlag": 5.0
                 }
             }
@@ -1028,14 +1028,14 @@
             "name_jp": "スペースシューター",
             "image": "images/weapon_flat/Path_Wst_Shooter_QuickLong_00.png",
             "rating": {
-                "overall": 4.0,
-                "tier": "S",
+                "overall": 3.2,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 1.8,
                     "Range": 3.7,
                     "Inking": 4.4,
                     "Ink Efficiency": 2.3,
-                    "Mob Clearing": 2.6,
+                    "Mob Clearing": 1.7,
                     "Endlag": 5.0
                 }
             }
@@ -1048,14 +1048,14 @@
             "name_jp": "N-ZAP85",
             "image": "images/weapon_flat/Path_Wst_Shooter_QuickMiddle_00.png",
             "rating": {
-                "overall": 4.1,
-                "tier": "S",
+                "overall": 3.7,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 2.7,
                     "Range": 1.8,
                     "Inking": 4.3,
                     "Ink Efficiency": 2.3,
-                    "Mob Clearing": 3.3,
+                    "Mob Clearing": 2.2,
                     "Endlag": 5.0
                 }
             }
@@ -1075,7 +1075,7 @@
                     "Range": 0.6,
                     "Inking": 5.0,
                     "Ink Efficiency": 3.7,
-                    "Mob Clearing": 5.0,
+                    "Mob Clearing": 3.2,
                     "Endlag": 5.0
                 }
             }
@@ -1088,14 +1088,14 @@
             "name_jp": "H3リールガン",
             "image": "images/weapon_flat/Path_Wst_Shooter_TripleMiddle_00.png",
             "rating": {
-                "overall": 4.2,
-                "tier": "S",
+                "overall": 3.7,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 3.4,
                     "Range": 3.8,
                     "Inking": 4.0,
                     "Ink Efficiency": 2.4,
-                    "Mob Clearing": 3.8,
+                    "Mob Clearing": 2.3,
                     "Endlag": 0.8
                 }
             }
@@ -1108,14 +1108,14 @@
             "name_jp": "L3リールガン",
             "image": "images/weapon_flat/Path_Wst_Shooter_TripleQuick_00.png",
             "rating": {
-                "overall": 4.7,
+                "overall": 4.2,
                 "tier": "S",
                 "dimensions": {
                     "Killing": 3.4,
-                    "Range": 3.0,
+                    "Range": 3.1,
                     "Inking": 4.1,
                     "Ink Efficiency": 2.5,
-                    "Mob Clearing": 4.1,
+                    "Mob Clearing": 2.5,
                     "Endlag": 2.5
                 }
             }
@@ -1128,14 +1128,14 @@
             "name_jp": "オーバーフロッシャー",
             "image": "images/weapon_flat/Path_Wst_Slosher_Bathtub_00.png",
             "rating": {
-                "overall": 3.0,
-                "tier": "A",
+                "overall": 2.3,
+                "tier": "B",
                 "dimensions": {
                     "Killing": 3.9,
                     "Range": 2.9,
                     "Inking": 1.9,
                     "Ink Efficiency": 2.4,
-                    "Mob Clearing": 2.1,
+                    "Mob Clearing": 1.1,
                     "Endlag": 2.5
                 }
             }
@@ -1148,14 +1148,14 @@
             "name_jp": "ヒッセン",
             "image": "images/weapon_flat/Path_Wst_Slosher_Diffusion_00.png",
             "rating": {
-                "overall": 1.5,
-                "tier": "C",
+                "overall": 4.1,
+                "tier": "S",
                 "dimensions": {
                     "Killing": 1.2,
                     "Range": 1.1,
                     "Inking": 3.1,
                     "Ink Efficiency": 0.5,
-                    "Mob Clearing": 2.0,
+                    "Mob Clearing": 5.0,
                     "Endlag": 1.0
                 }
             }
@@ -1168,14 +1168,14 @@
             "name_jp": "モップリン",
             "image": "images/weapon_flat/Path_Wst_Slosher_Double_00.png",
             "rating": {
-                "overall": 1.7,
+                "overall": 1.0,
                 "tier": "C",
                 "dimensions": {
                     "Killing": 2.4,
                     "Range": 2.6,
                     "Inking": 1.5,
                     "Ink Efficiency": 1.5,
-                    "Mob Clearing": 0.8,
+                    "Mob Clearing": 0.5,
                     "Endlag": 3.0
                 }
             }
@@ -1188,14 +1188,14 @@
             "name_jp": "スクリュースロッシャー",
             "image": "images/weapon_flat/Path_Wst_Slosher_Launcher_00.png",
             "rating": {
-                "overall": 1.8,
-                "tier": "C",
+                "overall": 3.0,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 1.2,
                     "Range": 2.2,
                     "Inking": 1.9,
                     "Ink Efficiency": 1.6,
-                    "Mob Clearing": 1.5,
+                    "Mob Clearing": 2.6,
                     "Endlag": 1.0
                 }
             }
@@ -1208,14 +1208,14 @@
             "name_jp": "バケットスロッシャー",
             "image": "images/weapon_flat/Path_Wst_Slosher_Strong_00.png",
             "rating": {
-                "overall": 1.7,
+                "overall": 1.4,
                 "tier": "C",
                 "dimensions": {
                     "Killing": 1.3,
                     "Range": 2.3,
                     "Inking": 2.6,
                     "Ink Efficiency": 1.0,
-                    "Mob Clearing": 1.8,
+                    "Mob Clearing": 0.9,
                     "Endlag": 1.5
                 }
             }
@@ -1228,14 +1228,14 @@
             "name_jp": "エクスプロッシャー",
             "image": "images/weapon_flat/Path_Wst_Slosher_Washtub_00.png",
             "rating": {
-                "overall": 1.6,
-                "tier": "C",
+                "overall": 2.2,
+                "tier": "B",
                 "dimensions": {
                     "Killing": 0.5,
                     "Range": 4.2,
                     "Inking": 1.6,
                     "Ink Efficiency": 0.5,
-                    "Mob Clearing": 4.2,
+                    "Mob Clearing": 2.3,
                     "Endlag": 0.5
                 }
             }
@@ -1248,14 +1248,14 @@
             "name_jp": "クーゲルシュライバー",
             "image": "images/weapon_flat/Path_Wst_Spinner_Downpour_00.png",
             "rating": {
-                "overall": 4.9,
-                "tier": "S",
+                "overall": 5.0,
+                "tier": "S+",
                 "dimensions": {
                     "Killing": 3.5,
                     "Range": 5.0,
                     "Inking": 4.6,
                     "Ink Efficiency": 5.0,
-                    "Mob Clearing": 4.3,
+                    "Mob Clearing": 3.6,
                     "Endlag": 3.2
                 }
             }
@@ -1268,8 +1268,8 @@
             "name_jp": "イグザミナー",
             "image": "images/weapon_flat/Path_Wst_Spinner_HyperShort_00.png",
             "rating": {
-                "overall": 3.6,
-                "tier": "A",
+                "overall": 4.2,
+                "tier": "S",
                 "dimensions": {
                     "Killing": 1.6,
                     "Range": 3.1,
@@ -1288,14 +1288,14 @@
             "name_jp": "ハイドラント",
             "image": "images/weapon_flat/Path_Wst_Spinner_Hyper_00.png",
             "rating": {
-                "overall": 2.3,
-                "tier": "B",
+                "overall": 3.6,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 0.5,
                     "Range": 5.0,
                     "Inking": 3.9,
                     "Ink Efficiency": 4.8,
-                    "Mob Clearing": 3.1,
+                    "Mob Clearing": 3.8,
                     "Endlag": 3.2
                 }
             }
@@ -1308,14 +1308,14 @@
             "name_jp": "スプラスピナー",
             "image": "images/weapon_flat/Path_Wst_Spinner_Quick_00.png",
             "rating": {
-                "overall": 4.2,
+                "overall": 4.1,
                 "tier": "S",
                 "dimensions": {
                     "Killing": 2.6,
                     "Range": 2.4,
                     "Inking": 4.6,
                     "Ink Efficiency": 2.8,
-                    "Mob Clearing": 3.7,
+                    "Mob Clearing": 2.5,
                     "Endlag": 3.2
                 }
             }
@@ -1335,7 +1335,7 @@
                     "Range": 3.6,
                     "Inking": 3.6,
                     "Ink Efficiency": 4.6,
-                    "Mob Clearing": 2.7,
+                    "Mob Clearing": 2.5,
                     "Endlag": 3.2
                 }
             }
@@ -1348,14 +1348,14 @@
             "name_jp": "バレルスピナー",
             "image": "images/weapon_flat/Path_Wst_Spinner_Standard_00.png",
             "rating": {
-                "overall": 4.1,
-                "tier": "S",
+                "overall": 3.8,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 1.8,
                     "Range": 4.1,
-                    "Inking": 4.4,
+                    "Inking": 4.0,
                     "Ink Efficiency": 3.7,
-                    "Mob Clearing": 3.4,
+                    "Mob Clearing": 2.9,
                     "Endlag": 3.2
                 }
             }
@@ -1368,14 +1368,14 @@
             "name_jp": "フルイドV",
             "image": "images/weapon_flat/Path_Wst_Stringer_Explosion_00.png",
             "rating": {
-                "overall": 4.3,
-                "tier": "S",
+                "overall": 3.9,
+                "tier": "A",
                 "dimensions": {
                     "Killing": 5.0,
                     "Range": 5.0,
                     "Inking": 2.7,
                     "Ink Efficiency": 4.5,
-                    "Mob Clearing": 3.3,
+                    "Mob Clearing": 2.4,
                     "Endlag": 2.3
                 }
             }
@@ -1388,14 +1388,14 @@
             "name_jp": "トライストリンガー",
             "image": "images/weapon_flat/Path_Wst_Stringer_Normal_00.png",
             "rating": {
-                "overall": 3.9,
+                "overall": 3.2,
                 "tier": "A",
                 "dimensions": {
                     "Killing": 3.5,
                     "Range": 5.0,
                     "Inking": 2.3,
                     "Ink Efficiency": 4.6,
-                    "Mob Clearing": 2.4,
+                    "Mob Clearing": 1.8,
                     "Endlag": 2.3
                 }
             }
@@ -1408,14 +1408,14 @@
             "name_jp": "LACT-450",
             "image": "images/weapon_flat/Path_Wst_Stringer_Short_00.png",
             "rating": {
-                "overall": 4.2,
+                "overall": 4.6,
                 "tier": "S",
                 "dimensions": {
                     "Killing": 4.0,
                     "Range": 3.2,
-                    "Inking": 3.6,
+                    "Inking": 3.1,
                     "Ink Efficiency": 5.0,
-                    "Mob Clearing": 4.0,
+                    "Mob Clearing": 3.5,
                     "Endlag": 2.3
                 }
             }

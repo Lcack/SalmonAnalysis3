@@ -1,0 +1,427 @@
+{
+ "weapon": "Roller_Heavy_Coop",
+ "versions": [
+  "099",
+  "100",
+  "110",
+  "111",
+  "120",
+  "200",
+  "210",
+  "300",
+  "310",
+  "400",
+  "410",
+  "500",
+  "510",
+  "520",
+  "600",
+  "610",
+  "700",
+  "710",
+  "720",
+  "800",
+  "810",
+  "900",
+  "910",
+  "920",
+  "930",
+  "1000",
+  "1010",
+  "1100",
+  "1101",
+  "1110",
+  "1120",
+  "1130",
+  "1200"
+ ],
+ "param_count": 381,
+ "params": {
+  "MainWeaponSetting.Overwrite_ConsumeRt_Main_High": [
+   [
+    "099",
+    0.5
+   ],
+   [
+    "1110",
+    -1.0
+   ]
+  ],
+  "MainWeaponSetting.Overwrite_ConsumeRt_Main_Mid": [
+   [
+    "099",
+    0.7
+   ],
+   [
+    "1110",
+    -1.0
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.DamageParam.Inside.DamageHighDistance": [
+   [
+    "099",
+    12.2
+   ],
+   [
+    "210",
+    12.87
+   ],
+   [
+    "1100",
+    14.0
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.DamageParam.Inside.DamageLowDistance": [
+   [
+    "099",
+    12.2
+   ],
+   [
+    "210",
+    19.53
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.DamageParam.Outside.DamageHighDistance": [
+   [
+    "099",
+    12.2
+   ],
+   [
+    "210",
+    12.87
+   ],
+   [
+    "1100",
+    14.0
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.DamageParam.Outside.DamageLowDistance": [
+   [
+    "099",
+    12.2
+   ],
+   [
+    "210",
+    19.53
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.Unit[0].UnitParam.PaintParam.WidthHalfFar": [
+   [
+    "099",
+    4.0
+   ],
+   [
+    "1100",
+    4.6
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.Unit[0].UnitParam.PaintParam.WidthHalfNear": [
+   [
+    "099",
+    3.8
+   ],
+   [
+    "1100",
+    4.37
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.Unit[1].UnitParam.PaintParam.WidthHalfFar": [
+   [
+    "099",
+    2.3
+   ],
+   [
+    "1100",
+    2.645
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.Unit[1].UnitParam.PaintParam.WidthHalfNear": [
+   [
+    "099",
+    2.0
+   ],
+   [
+    "1100",
+    2.3
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.Unit[2].UnitParam.PaintParam.WidthHalfFar": [
+   [
+    "099",
+    2.3
+   ],
+   [
+    "1100",
+    2.645
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.Unit[2].UnitParam.PaintParam.WidthHalfNear": [
+   [
+    "099",
+    2.0
+   ],
+   [
+    "1100",
+    2.3
+   ]
+  ],
+  "WeaponRollParam.InkConsumeMaxPerFrame": [
+   [
+    "099",
+    0.0015
+   ],
+   [
+    "400",
+    0.001
+   ]
+  ],
+  "WeaponVerticalSwingParam.InkConsume": [
+   [
+    "099",
+    0.2
+   ],
+   [
+    "400",
+    0.15
+   ]
+  ],
+  "WeaponVerticalSwingParam.InkRecoverStop": [
+   [
+    "099",
+    80
+   ],
+   [
+    "410",
+    70
+   ]
+  ],
+  "WeaponWideSwingParam.InkConsume": [
+   [
+    "099",
+    0.2
+   ],
+   [
+    "400",
+    0.15
+   ]
+  ],
+  "WeaponWideSwingParam.InkRecoverStop": [
+   [
+    "099",
+    65
+   ],
+   [
+    "410",
+    55
+   ],
+   [
+    "1200",
+    65
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Inside.DamageHighDistance": [
+   [
+    "099",
+    10.2
+   ],
+   [
+    "210",
+    10.77
+   ],
+   [
+    "1100",
+    12.9
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Inside.DamageLowDistance": [
+   [
+    "099",
+    10.2
+   ],
+   [
+    "210",
+    16.49
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Inside.Degree": [
+   [
+    "099",
+    12.0
+   ],
+   [
+    "610",
+    14.5
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Outside.DamageHighDistance": [
+   [
+    "099",
+    9.2
+   ],
+   [
+    "210",
+    3.38
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Outside.DamageLowDistance": [
+   [
+    "099",
+    9.2
+   ],
+   [
+    "210",
+    9.91
+   ]
+  ],
+  "WideSwingUnitGroupParam.Unit[0].SpawnSpeedRandom": [
+   [
+    "099",
+    0.52
+   ],
+   [
+    "810",
+    0.4
+   ]
+  ],
+  "WideSwingUnitGroupParam.Unit[0].UnitParam.PaintParam.WidthHalfFar": [
+   [
+    "099",
+    1.95
+   ],
+   [
+    "1100",
+    2.2425
+   ]
+  ],
+  "WideSwingUnitGroupParam.Unit[0].UnitParam.PaintParam.WidthHalfNear": [
+   [
+    "099",
+    2.1
+   ],
+   [
+    "1100",
+    2.415
+   ]
+  ],
+  "WideSwingUnitGroupParam.Unit[1].UnitParam.PaintParam.WidthHalfFar": [
+   [
+    "099",
+    1.5
+   ],
+   [
+    "1100",
+    1.725
+   ]
+  ],
+  "WideSwingUnitGroupParam.Unit[1].UnitParam.PaintParam.WidthHalfNear": [
+   [
+    "099",
+    1.8
+   ],
+   [
+    "1100",
+    2.07
+   ]
+  ],
+  "KnockBackByCanopyParam.$type": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    "spl__BulletRollerBodyKnockBackByCanopyParam"
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOff.AccelMax": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    750.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOff.AccelMin": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    700.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOff.MyVelocityRate": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    4800.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOff.OpponentVelocityRate": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    2000.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOn.AccelMax": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    750.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOn.AccelMin": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    700.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOn.MyVelocityRate": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    4800.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOn.OpponentVelocityRate": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    2000.0
+   ]
+  ],
+  "BodyParam.CollisionParam.Radius": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "1100",
+    0.4
+   ]
+  ]
+ }
+}

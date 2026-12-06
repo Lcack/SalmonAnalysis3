@@ -1,0 +1,72 @@
+{
+ "weapon": "Saber_Heavy_Coop",
+ "versions": [
+  "800",
+  "810",
+  "900",
+  "910",
+  "920",
+  "930",
+  "1000",
+  "1010",
+  "1100",
+  "1101",
+  "1110",
+  "1120",
+  "1130",
+  "1200"
+ ],
+ "param_count": 293,
+ "params": {
+  "BulletSaberHorizontalParam.SplashPaintParam.WidthHalf": [
+   [
+    "800",
+    2.4
+   ],
+   [
+    "930",
+    2.112
+   ]
+  ],
+  "BulletSaberHorizontalParam.SplashPaintParam.WidthHalfNearest": [
+   [
+    "800",
+    2.0
+   ],
+   [
+    "930",
+    1.76
+   ]
+  ],
+  "spl__WeaponSaberParam.SwingParam.SideStepParam.ChargeFrame": [
+   [
+    "800",
+    8
+   ],
+   [
+    "930",
+    10
+   ]
+  ],
+  "spl__WeaponSaberParam.ShotGuideParam.ChargeStepSwingShotGuideFrame": [
+   [
+    "800",
+    "<absent>"
+   ],
+   [
+    "810",
+    40
+   ]
+  ],
+  "spl__WeaponSaberParam.ShotGuideParam.ChargeSwingShotGuideFrame": [
+   [
+    "800",
+    "<absent>"
+   ],
+   [
+    "810",
+    26
+   ]
+  ]
+ }
+}

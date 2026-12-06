@@ -11,7 +11,8 @@ HERE=pathlib.Path(__file__).resolve().parent
 BASE=HERE.parent;ROOT=BASE.parents[1]
 sys.path.insert(0,str(BASE))
 from evaluate import AXES,read,load_source
-from scenarios import boss_benchmark,mob_benchmark,nth_frame
+from scenarios import (boss_benchmark,mob_benchmark,nth_frame,
+                       MOB_HP,MOB_DENSITY,MOB_COLUMNS,MOB_SCENARIO)
 from field_adapters import adapt_modes
 
 OVERALL_CONFIG=read(HERE/'overall_config.json')
@@ -22,14 +23,15 @@ PROFILES=[
     dict(id='combat',name='战斗偏重',boss_sets=2,mob_groups=3,ground_area=80,wall_area=16,distance=24),
     dict(id='environment',name='环境维护偏重',boss_sets=1,mob_groups=1,ground_area=480,wall_area=120,distance=12),
 ]
-CONFIG=dict(version='1110-model-v2-reference-definitions',fps=60,cohock_hp=400,mob_hp=[400,400,100,100,100,40,40,40],
-            boss_hp=[[300],[500],[600,500],[900],[1200]],density=.04,paint_overlap=.55,hit_rate=1,
+CONFIG=dict(version='1200-model-v3-level8-mob',fps=60,cohock_hp=400,mob_hp=list(MOB_HP),
+            density=MOB_DENSITY,mob_columns=MOB_COLUMNS,mob_scenario=MOB_SCENARIO,
+            boss_hp=[[300],[500],[600,500],[900],[1200]],paint_overlap=.55,hit_rate=1,
             score_min=.5,score_max=5,ordinary_anchor_quantiles=[.05,.95],higher_is_better=True,
             refill_frames=180,approach_speed_units_per_frame=.18,profiles=PROFILES,
             painting_policy='按用户统一熟练度前提 默认涂墙与涂地一致 爆破卡爆点视为已掌握',
             approach_policy='每个战斗块初始距离统一为profile.distance 使用实际选用模式射程 不借全局最远模式',
             blaster_paint_discount=1.0,
-            confidence='显式参数与定义高；固定模式资源排程中；涂墙等同涂地、极限射程和工作量情景低；不是原视频排名')
+            confidence='显式参数与定义高；Level 8同屏数量与权重来自解包配置，间距按敌人包围盒近似；涂墙等同涂地、极限射程和工作量情景低；不是原视频排名')
 CONFIG['overall_policy']=copy.deepcopy(OVERALL_CONFIG)
 CONFIG['mechanism_corrections']=copy.deepcopy(MECHANISM_CORRECTIONS)
 
@@ -137,7 +139,8 @@ def workload(row,profile,refill=180,wall_factor=1.,floor_factor=1.,distance_fact
         for case in b['cases']:
             blocks.append(dict(kind='target',label=case['name'],mode=row['modes'][case['mode_index']],phases=case['phases']))
     for _ in range(profile['mob_groups']):
-        blocks.append(dict(kind='mob',label='混合杂鱼',mode=row['modes'][mob['plans'][0]['mode_index']],density=CONFIG['density']))
+        blocks.append(dict(kind='mob',label='混合杂鱼',mode=row['modes'][mob['plans'][0]['mode_index']],
+                           density=CONFIG['density'],columns=CONFIG['mob_columns']))
     for kind,amount,factor in [('ground',profile['ground_area'],floor_factor),('wall',profile['wall_area'],wall_factor)]:
         options=[]
         for md,mm in zip(row['modes'],row['mode_metrics']):
@@ -195,7 +198,7 @@ def run(write=False):
     for old in legacy['weapons']:
         src,_,_=load_source(old['id']);g=src['GameParameters'];modes=adapt_modes(old['id'],g,old['modes'])
         mm=[mode_metrics(m,g) for m in modes]
-        boss=boss_benchmark(modes);mob=mob_benchmark(modes,density=CONFIG['density'])
+        boss=boss_benchmark(modes);mob=mob_benchmark(modes,density=CONFIG['density'],columns=CONFIG['mob_columns'])
         assert boss['feasible'] and mob['feasible'],old['id']
         raw,selected,feat=aggregate(modes,mm,boss,mob)
         row={k:copy.deepcopy(old[k]) for k in ['id','name','family','is_bear','source','source_sha256','assumptions','notes']}
@@ -208,7 +211,9 @@ def run(write=False):
     cal=calibrate(rows)
     for r in rows:
         r['scores']=scores(r['raw'],cal)
-        assert r['scores']==expected_frozen_dimensions(r['id'],publication_before),('frozen_dimensions_changed_outside_mechanism_correction',r['id'])
+        # v3 recomputes all six dimensions under the Level 8 mob scenario.
+        # Historical dimensions stay attached for audit, not as a write guard.
+        r['historical_dimensions']=expected_frozen_dimensions(r['id'],publication_before)
     regular=[not r['is_bear'] for r in rows]
     assert sum(regular)==63
     for r in rows:r['overall']=dict(original=r['original_overall'],equal_axis_baseline=round(statistics.mean(r['scores'].values()),1),scenarios=[workload(r,p) for p in PROFILES])
@@ -256,13 +261,14 @@ def run(write=False):
     current=read(ROOT/'data/weapon_data.json')
     for r in rows:
         wid=r['id'];rating=current['weapon'][wid]['rating'];previous=publication_before['weapon'][wid]['rating']
-        if write and not r['is_bear']:
-            # Bear and random objects are never assigned, restored, or rebuilt.
-            rating['overall']=r['overall']['recommended'];rating['tier']=r['overall']['model_tier']
-            for correction in MECHANISM_CORRECTIONS['changes']:
-                if wid==correction['weapon_id']:
-                    axis=correction['dimension']
-                    rating['dimensions'][axis]=r['scores'][axis]
+        if write:
+            # v3: all six dimensions are recomputed and written for the 71
+            # evaluated weapons. Ordinary overall/tier follow the task model;
+            # Bear overall/tier stay at their published values.
+            for axis in AXES:
+                rating['dimensions'][axis]=r['scores'][axis]
+            if not r['is_bear']:
+                rating['overall']=r['overall']['recommended'];rating['tier']=r['overall']['model_tier']
         published=(rating['overall'],rating['tier'])
         candidate=(r['overall']['recommended'],r['overall']['model_tier'])
         r['overall'].update(previous_published=previous['overall'],previous_published_tier=previous['tier'],
@@ -270,12 +276,16 @@ def run(write=False):
                             ordinary_eligible=not r['is_bear'],
                             applied_to_product=not r['is_bear'] and published==candidate,
                             changed_from_publication_baseline=published!=(previous['overall'],previous['tier']))
+    dimensions_total=sum(len(r['scores']) for r in rows)
+    dimensions_changed=sum(r['scores'][a]!=r['historical_dimensions'][a] for r in rows for a in AXES)
     overall_summary=dict(ordinary_eligible=63,
                          ordinary_applied=sum(not r['is_bear'] and r['overall']['applied_to_product'] for r in rows),
                          ordinary_changed=sum(not r['is_bear'] and r['overall']['changed_from_publication_baseline'] for r in rows),
                          ordinary_score_changed=sum(not r['is_bear'] and r['overall']['published']!=r['overall']['previous_published'] for r in rows),
                          ordinary_tier_changed=sum(not r['is_bear'] and r['overall']['published_tier']!=r['overall']['previous_published_tier'] for r in rows),
-                         bear_preserved=8,random_preserved=len(legacy['excluded']),dimensions_unchanged=425,
+                         bear_preserved=8,random_preserved=len(legacy['excluded']),
+                         dimensions_total=dimensions_total,dimensions_changed=dimensions_changed,
+                         dimensions_unchanged=dimensions_total-dimensions_changed,
                          mechanism_dimension_corrections=[dict(id=c['weapon_id'],dimension=c['dimension'],
                                                               before=c['before_score'],after=c['after_score'])
                                                          for c in MECHANISM_CORRECTIONS['changes']])
@@ -313,6 +323,6 @@ def run(write=False):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description='复算六维和1–5任务总分；应用显式版本机制修正，熊武器与随机图标不改写。')
-    p.add_argument('--write',action='store_true',help='写入63把普通武器overall/tier及机制配置指定的LACT Range；其他425维、8熊和2随机完整保留当次current对象')
+    p=argparse.ArgumentParser(description='复算六维和1–5任务总分；Level 8清杂场景；普通武器写回六维与总分，熊武器写回六维但保留总分。')
+    p.add_argument('--write',action='store_true',help='写入71把评估武器的六维；63把普通武器另写overall/tier；8熊保留总分与档位，2随机占位完全不动')
     run(p.parse_args().write)

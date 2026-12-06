@@ -94,6 +94,64 @@ function resolveWeaponName(w, weaponDict) {
     return weaponDict[wName] || wName;
 }
 
+// 用 coop_schedule 中的 Big Run 场次补全 history_bigrun 缺失条目。
+// 已存在的条目（按 Start_time 判断）完全保留，不修改金银铜或其他字段；
+// 新增条目使用固定的 135/110/85，返回新增条数。
+function backfillBigRunHistory(localData, bigRunData) {
+    if (!bigRunData || !Array.isArray(bigRunData.bigrun)) return 0;
+    const existingStart = new Set(bigRunData.bigrun.map(x => x.Start_time));
+    const localBigRuns = (localData.schedule || [])
+        .filter(item => item.Is_Big_Run === "true")
+        .sort((a, b) => new Date(a.Start_time) - new Date(b.Start_time));
+    let added = 0;
+    for (const item of localBigRuns) {
+        if (existingStart.has(item.Start_time)) continue;
+        const nextNo = String(Math.max(0, ...bigRunData.bigrun.map(x => parseInt(x.no) || 0)) + 1);
+        bigRunData.bigrun.push({
+            no: nextNo,
+            Start_time: item.Start_time,
+            End_time: item.End_time,
+            Duration: item.Duration || "48",
+            Is_Big_Run: "true",
+            Stage: item.Stage,
+            King_Salmonid: item.King_Salmonid,
+            Weapon: item.Weapon,
+            Gold: 135,
+            Silver: 110,
+            Bronze: 85
+        });
+        existingStart.add(item.Start_time);
+        added++;
+    }
+    return added;
+}
+
+// 把 API 提供的团队打工场次补进历史：只按 Start_time 补缺，不改已有条目；
+// 新条目的金银铜留空，因为每期团队打工的奖牌线不同。返回新增条数。
+function appendEggstraItems(eggstraData, items) {
+    if (!eggstraData || !Array.isArray(eggstraData.eggstrawork)) return 0;
+    const existing = new Set(eggstraData.eggstrawork.map(x => x.Start_time));
+    let added = 0;
+    for (const item of items || []) {
+        if (!item || !item.Start_time || existing.has(item.Start_time)) continue;
+        const nextNo = String(Math.max(0, ...eggstraData.eggstrawork.map(x => parseInt(x.no) || 0)) + 1);
+        eggstraData.eggstrawork.push({
+            no: nextNo,
+            Start_time: item.Start_time,
+            End_time: item.End_time,
+            Duration: "48",
+            Stage: item.Stage,
+            Weapon: item.Weapon,
+            Gold: "",
+            Silver: "",
+            Bronze: ""
+        });
+        existing.add(item.Start_time);
+        added++;
+    }
+    return added;
+}
+
 async function updateSchedules() {
     try {
         console.log('正在加载本地字典数据...');
@@ -199,11 +257,21 @@ async function updateSchedules() {
         }
 
         // ========== 2. 处理 Big Run ==========
-        const bigRunInfo = getLatestFromFile(BIGRUN_FILE, 'bigrun');
-        let lastBigRunNo = bigRunInfo.lastNo;
-        const newBigRunItems = [];
+        const bigRunLoad = loadJson(BIGRUN_FILE);
+        let bigRunData = null;
+        if (bigRunLoad.ok) {
+            bigRunData = bigRunLoad.data || { bigrun: [] };
+            if (!Array.isArray(bigRunData.bigrun)) bigRunData.bigrun = [];
+        } else {
+            console.log('Big Run：history_bigrun.json 已损坏，本次跳过 Big Run 历史更新（不影响常规场次）。');
+        }
+        let bigRunChanged = false;
+        const nextBigRunNo = () => String(Math.max(
+            0, ...bigRunData.bigrun.map(x => parseInt(x.no) || 0)) + 1);
 
-        if (coopGroupingSchedule.bigRunSchedules?.nodes && coopGroupingSchedule.bigRunSchedules.nodes.length > 0) {
+        // 2a. API 中的新 Big Run：同时写入 coop_schedule 与 history_bigrun
+        const newBigRunItems = [];
+        if (bigRunData && coopGroupingSchedule.bigRunSchedules?.nodes && coopGroupingSchedule.bigRunSchedules.nodes.length > 0) {
             coopGroupingSchedule.bigRunSchedules.nodes.forEach(node => {
                 const item = parseNode(node, "true");
                 if (item && new Date(item.Start_time).getTime() > lastBigRunMs) {
@@ -213,112 +281,99 @@ async function updateSchedules() {
 
             if (newBigRunItems.length > 0) {
                 newBigRunItems.sort((a, b) => new Date(a.Start_time) - new Date(b.Start_time));
+                newBigRunItems.forEach(item => {
+                    if (bigRunData.bigrun.some(x => x.Start_time === item.Start_time)) return;
+                    // 写入 coop_schedule.json
+                    lastNo++;
+                    item.no = String(lastNo);
+                    item.Duration = "48";
+                    localData.schedule.push(item);
 
-                // 读取现有 bigrun 数据；若文件损坏则跳过本次 Big Run 更新，避免覆盖或破坏历史数据
-                const bigRunLoad = loadJson(BIGRUN_FILE);
-                if (!bigRunLoad.ok) {
-                    console.log('Big Run：history_bigrun.json 已损坏，本次跳过 Big Run 更新（不影响常规场次）。');
-                } else {
-                    const bigRunData = bigRunLoad.data || { bigrun: [] };
-                    if (!Array.isArray(bigRunData.bigrun)) bigRunData.bigrun = [];
-
-                    newBigRunItems.forEach(item => {
-                        // 写入 coop_schedule.json
-                        lastNo++;
-                        item.no = String(lastNo);
-                        item.Duration = "48";
-                        localData.schedule.push(item);
-
-                        // 写入 history_bigrun.json
-                        lastBigRunNo++;
-                        bigRunData.bigrun.push({
-                            no: String(lastBigRunNo),
-                            Start_time: item.Start_time,
-                            End_time: item.End_time,
-                            Duration: "48",
-                            Is_Big_Run: "true",
-                            Stage: item.Stage,
-                            King_Salmonid: item.King_Salmonid,
-                            Weapon: item.Weapon,
-                            Gold: 135,
-                            Silver: 110,
-                            Bronze: 85
-                        });
+                    // 写入 history_bigrun.json：金银铜固定 135/110/85，旧条目不在本循环内
+                    bigRunData.bigrun.push({
+                        no: nextBigRunNo(),
+                        Start_time: item.Start_time,
+                        End_time: item.End_time,
+                        Duration: "48",
+                        Is_Big_Run: "true",
+                        Stage: item.Stage,
+                        King_Salmonid: item.King_Salmonid,
+                        Weapon: item.Weapon,
+                        Gold: 135,
+                        Silver: 110,
+                        Bronze: 85
                     });
-
-                    fs.writeFileSync(BIGRUN_FILE, JSON.stringify(bigRunData, null, 4), 'utf-8');
-                    totalNewBigRun = newBigRunItems.length;
-                    console.log(`Big Run：新增 ${totalNewBigRun} 条（已同步更新 coop_schedule 和 history_bigrun）。`);
-                }
+                    bigRunChanged = true;
+                    totalNewBigRun++;
+                });
+                console.log(`Big Run：API 新增 ${totalNewBigRun} 条。`);
             } else {
-                console.log('Big Run：没有发现比本地更新的场次。');
+                console.log('Big Run：API 中没有比本地更新的场次。');
             }
-        } else {
-            console.log('Big Run：API 中无数据，跳过。');
+        } else if (!coopGroupingSchedule.bigRunSchedules?.nodes) {
+            console.log('Big Run：API 中无数据，跳过 API 新增。');
+        }
+
+        // 2b. 用 coop_schedule 补全 history_bigrun 缺失的场次。
+        // 只补充新场次，已有条目的金银铜与其他字段保持原值，绝不替换旧数据。
+        if (bigRunData) {
+            const backfilled = backfillBigRunHistory(localData, bigRunData);
+            if (backfilled > 0) {
+                bigRunChanged = true;
+                totalNewBigRun += backfilled;
+                console.log(`Big Run：从 coop_schedule 补全 ${backfilled} 条历史记录。`);
+            }
+        }
+
+        if (bigRunData && bigRunChanged) {
+            fs.writeFileSync(BIGRUN_FILE, JSON.stringify(bigRunData, null, 4), 'utf-8');
+            console.log(`Big Run：history_bigrun 已更新，共 ${bigRunData.bigrun.length} 条。`);
         }
 
         // ========== 3. 处理 Team Contest（团队竞赛 / Eggstra Work）==========
-        const eggstraInfo = getLatestFromFile(EGGSTRA_FILE, 'eggstrawork');
-        let lastEggstraNo = eggstraInfo.lastNo;
-        const newEggstraItems = [];
+        // 与 Big Run 相同：只按 Start_time 补缺，不改已有条目的任何字段；
+        // 新条目的金银铜留空，因为每期团队打工的奖牌线不同。
+        const eggstraLoad = loadJson(EGGSTRA_FILE);
+        if (!eggstraLoad.ok) {
+            console.log('Team Contest：history_EggstraWork.json 已损坏，本次跳过更新。');
+        } else {
+            const eggstraData = eggstraLoad.data || { eggstrawork: [] };
+            if (!Array.isArray(eggstraData.eggstrawork)) eggstraData.eggstrawork = [];
 
-        if (coopGroupingSchedule.teamContestSchedules?.nodes && coopGroupingSchedule.teamContestSchedules.nodes.length > 0) {
-            coopGroupingSchedule.teamContestSchedules.nodes.forEach(node => {
-                if (!node || !node.startTime || !node.endTime) return;
-                const startMs = new Date(node.startTime).getTime();
-                if (startMs <= eggstraInfo.lastStartTimeMs) return;
+            const newEggstraItems = [];
+            if (coopGroupingSchedule.teamContestSchedules?.nodes && coopGroupingSchedule.teamContestSchedules.nodes.length > 0) {
+                coopGroupingSchedule.teamContestSchedules.nodes.forEach(node => {
+                    if (!node || !node.startTime || !node.endTime) return;
+                    const finalSetting = node.setting || node;
+                    const stageNameEn = finalSetting.coopStage?.name || "Unknown";
 
-                const finalSetting = node.setting || node;
-                const stageNameEn = finalSetting.coopStage?.name || "Unknown";
+                    let weaponsZh = ["未知", "未知", "未知", "未知"];
+                    if (finalSetting.weapons && Array.isArray(finalSetting.weapons)) {
+                        weaponsZh = finalSetting.weapons.map(w => resolveWeaponName(w, weaponDict));
+                    }
 
-                let weaponsZh = ["未知", "未知", "未知", "未知"];
-                if (finalSetting.weapons && Array.isArray(finalSetting.weapons)) {
-                    weaponsZh = finalSetting.weapons.map(w => resolveWeaponName(w, weaponDict));
-                }
-
-                newEggstraItems.push({
-                    Start_time: formatToUTC8(node.startTime),
-                    End_time: formatToUTC8(node.endTime),
-                    Stage: stageDict[stageNameEn] || stageNameEn,
-                    Weapon: weaponsZh
+                    newEggstraItems.push({
+                        Start_time: formatToUTC8(node.startTime),
+                        End_time: formatToUTC8(node.endTime),
+                        Stage: stageDict[stageNameEn] || stageNameEn,
+                        Weapon: weaponsZh
+                    });
                 });
-            });
+            }
 
             if (newEggstraItems.length > 0) {
                 newEggstraItems.sort((a, b) => new Date(a.Start_time) - new Date(b.Start_time));
-
-                // 读取现有 eggstra 数据；若文件损坏则跳过本次更新，避免覆盖历史数据
-                const eggstraLoad = loadJson(EGGSTRA_FILE);
-                if (!eggstraLoad.ok) {
-                    console.log('Team Contest：history_EggstraWork.json 已损坏，本次跳过更新。');
-                } else {
-                    const eggstraData = eggstraLoad.data || { eggstrawork: [] };
-                    if (!Array.isArray(eggstraData.eggstrawork)) eggstraData.eggstrawork = [];
-
-                    newEggstraItems.forEach(item => {
-                        lastEggstraNo++;
-                        eggstraData.eggstrawork.push({
-                            no: String(lastEggstraNo),
-                            Start_time: item.Start_time,
-                            End_time: item.End_time,
-                            Duration: "48",
-                            Stage: item.Stage,
-                            Weapon: item.Weapon,
-                            Gold: "",
-                            Silver: "",
-                            Bronze: ""
-                        });
-                    });
-
+                const added = appendEggstraItems(eggstraData, newEggstraItems);
+                if (added > 0) {
                     fs.writeFileSync(EGGSTRA_FILE, JSON.stringify(eggstraData, null, 4), 'utf-8');
-                    totalNewEggstra = newEggstraItems.length;
-                    console.log(`Team Contest：新增 ${totalNewEggstra} 条（已更新 history_EggstraWork）。`);
+                    totalNewEggstra = added;
+                    console.log(`Team Contest：新增 ${added} 条（已更新 history_EggstraWork），共 ${eggstraData.eggstrawork.length} 条。`);
+                } else {
+                    console.log('Team Contest：API 中的场次都已在历史记录中，没有新增。');
                 }
             } else {
-                console.log('Team Contest：没有发现比本地更新的场次。');
+                console.log('Team Contest：API 中无数据，跳过。');
             }
-        } else {
-            console.log('Team Contest：API 中无数据，跳过。');
         }
 
         // ========== 写入 coop_schedule.json ==========
@@ -340,4 +395,8 @@ async function updateSchedules() {
     }
 }
 
-updateSchedules();
+if (require.main === module) {
+    updateSchedules();
+}
+
+module.exports = { backfillBigRunHistory, appendEggstraItems };

@@ -27,7 +27,29 @@ BOSS_CASES = (
     ("900血目标", [900.0]),
     ("1200血目标", [1200.0]),
 )
-MOB_HP = (400.0, 400.0, 100.0, 100.0, 100.0, 40.0, 40.0, 40.0)
+# Level 8（危险度333%）清杂场景。
+# 目标数取第一波后半的 EnemyActiveMax=30；构成按 ZakoAppearWeight
+# SakelienStandard10 : SakelienLarge4 : SakelienSmall1，每15只一轮交错。
+# 间距 1/sqrt(0.10)=3.16，约等于 SakelienLarge 模型包围盒 X 宽度 3.315，
+# 即按当前解包数据中最大杂鱼体型确定的最小中心距近似。
+MOB_HP = ((100.0,) * 10 + (400.0,) * 4 + (40.0,)) * 2
+MOB_COLUMNS = 5
+MOB_DENSITY = 0.10
+MOB_SCENARIO = dict(
+    level=8, difficulty_percent=333,
+    source='data/parameter/1200/misc/spl__CoopLevelsConfig.spl__CoopLevelsConfig.json',
+    active_max_source='Levels[8].Round[0].EnemyActiveMax2ndHalf',
+    active_max=30,
+    weight_source='Levels[8].ZakoAppearWeight',
+    appearance_weight={'SakelienStandard': 10, 'SakelienLarge': 4, 'SakelienSmall': 1},
+    composition={'SakelienStandard(100HP)': 20, 'SakelienLarge(400HP)': 8, 'SakelienSmall(40HP)': 2},
+    columns=5,
+    spacing=3.1622776601683795,
+    spacing_basis='SakelienLarge ModelAabb X 宽度 3.315（1200 ActorInfo.json），取整为3.16；不是实测队形间距',
+    appearance_interval_frames={'1st_half': 30, '2nd_half': 20},
+    appearance_interval_modeled=False,
+    classification='推测假设 最高危险度同屏上限与体型间距的组合，非实测队形',
+)
 EPS = 1e-9
 
 
@@ -303,7 +325,7 @@ def boss_benchmark(modes, **resource_options):
             "orientation": "越低越快", "cross_mode_switching": False}
 
 
-def _positions(density, layout):
+def _positions(density, layout, columns=MOB_COLUMNS):
     if density <= 0 or not math.isfinite(density):
         raise ValueError("density must be positive and finite")
     if layout == "clustered":
@@ -316,7 +338,8 @@ def _positions(density, layout):
         # excluded consistently with the other benchmark arrangements.
         return [(float(i) * 1000.0, 0.0) for i in range(len(MOB_HP))]
     spacing = 1 / math.sqrt(density)
-    return [(float(i % 2) * spacing, float(i // 2) * spacing) for i in range(len(MOB_HP))]
+    columns = max(1, int(columns))
+    return [(float(i % columns) * spacing, float(i // columns) * spacing) for i in range(len(MOB_HP))]
 
 
 def _packet(mode, hp, positions, aim, layout):
@@ -383,11 +406,11 @@ def _packet(mode, hp, positions, aim, layout):
 
 
 def _fixed_mob(mode, density, layout, *, tank, refill_frames, allow_refill, max_actions,
-               initial_ink=None, initial_refill_lock_frames=0.0):
+               initial_ink=None, initial_refill_lock_frames=0.0, columns=MOB_COLUMNS):
     if mode.get("sustained_contact") and float(mode["damage"]) + EPS < max(MOB_HP):
         return {"feasible": False, "mode": mode["name"], "reason": "碾压不能单次击杀大鲑鱼，连续接触不成立"}
     hp = list(MOB_HP)
-    positions = _positions(density, layout)
+    positions = _positions(density, layout, columns)
     scheduler = _Schedule(mode, tank=tank, refill_frames=refill_frames, allow_refill=allow_refill,
                           initial_ink=initial_ink, initial_refill_lock_frames=initial_refill_lock_frames)
     trace = []
@@ -427,14 +450,14 @@ def _fixed_mob(mode, density, layout, *, tank, refill_frames, allow_refill, max_
     return {"feasible": False, "mode": mode["name"], "reason": "超出动作次数上限"}
 
 
-def mob_benchmark(modes, density=.04, *, tank=1.0, refill_frames=180.0,
+def mob_benchmark(modes, density=MOB_DENSITY, columns=MOB_COLUMNS, *, tank=1.0, refill_frames=180.0,
                   allow_refill=True, max_actions=10000, initial_ink=None,
                   initial_refill_lock_frames=0.0):
-    """Eight-target mixed-group completion under three explicit arrangements.
+    """Level 8 mixed-group completion under three explicit arrangements.
 
-    density controls the 2x4 grid spacing (1/sqrt(density)).  No source image
-    supplies a formation, so the central grid and both limiting arrangements
-    are assumptions, not observed enemy placements.
+    density controls the grid spacing 1/sqrt(density) and defaults to the
+    Level 8 scenario. No source image supplies a formation, so the grid and
+    both limiting arrangements are assumptions, not observed enemy placements.
     """
     layouts = {}
     for layout in ("grid", "dispersed", "clustered"):
@@ -443,7 +466,8 @@ def mob_benchmark(modes, density=.04, *, tank=1.0, refill_frames=180.0,
             result = _fixed_mob(mode, float(density), layout, tank=tank,
                                 refill_frames=refill_frames, allow_refill=allow_refill,
                                 max_actions=max_actions, initial_ink=initial_ink,
-                                initial_refill_lock_frames=initial_refill_lock_frames)
+                                initial_refill_lock_frames=initial_refill_lock_frames,
+                                columns=columns)
             result["mode_index"] = i
             alternatives.append(result)
         valid = [p for p in alternatives if p["feasible"]]
@@ -455,13 +479,16 @@ def mob_benchmark(modes, density=.04, *, tank=1.0, refill_frames=180.0,
             "plans": [central["plan"]] if central["plan"] else [],
             "layouts": layouts, "density": float(density),
             "spacing": 1 / math.sqrt(float(density)),
-            "definition": "2只400血、3只100血、3只40血全部清除的完成帧",
+            "scenario": dict(MOB_SCENARIO, columns=int(columns), density=float(density)),
+            "definition": "Level 8（333%）：20只100血、8只400血、2只40血全部清除的完成帧",
             "optimization": "逐模式枚举；每次选择即时有效伤害最大的瞄准模板，非全局瞄准最优证明",
             "assumptions": _resource_assumptions(refill_frames) + [
-                "中央情景为2列4行规则点阵；序列按400、400、100、100、100、40、40、40逐行放置",
+                "目标数取CoopLevelsConfig Level 8第一波后半EnemyActiveMax=30；构成按ZakoAppearWeight Standard10:Large4:Small1每15只一轮交错",
+                "中央情景为5列6行规则点阵；间距3.16取自SakelienLarge模型包围盒X宽度3.315，是体型下限近似而非实测队形",
                 "分散情景每次攻击只影响一个敌人；聚集情景使用同点极限，不声称真实敌人可重合或该情景对所有弹道都最快",
                 "独立箭采用扇宽覆盖内的理想离散分配；滞留爆炸逐个爆心计算重叠伤害，不重复虚构额外敌人",
                 "贯通为朝点阵纵轴的矩形攻击模板；普通群攻为宽度对应的圆形模板，均是几何代理",
                 "全部敌人视为已经可瞄准；只对贯通长度应用range，不加入走位接敌时间",
+                "EnemyAppearInterval 30F/20F未进入时间轴，本基准是稳态同屏而不是入场过程",
                 "Mob每次动作计到最后一个分段伤害事件；未逐武器推断未知的群体分段碰撞",
             ]}

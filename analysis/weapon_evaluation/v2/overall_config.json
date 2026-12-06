@@ -21,7 +21,7 @@
     {"tier": "S", "min_inclusive": 4.0, "max_exclusive": 5.0},
     {"tier": "S+", "equals": 5.0}
   ],
-  "write_policy": "总分层只更新63把普通武器的overall和tier；六维仅另允许mechanism_corrections.json明列的LACT Range修正，其余425维保持；8熊和2随机从当次current原封保留",
+  "write_policy": "总分层更新63把普通武器的overall和tier；六维按Level 8清杂场景重算并写入71把评估武器（8熊同步重算六维，但保留其overall和tier）；2条随机占位记录完全不动；LACT-450的Range机制修正值3.2保留",
   "mechanism_corrections_config": "mechanism_corrections.json",
   "historical_manual_baseline": "weapon_data.before_v2.json",
   "publication_baseline": "weapon_data.before_overall.json",

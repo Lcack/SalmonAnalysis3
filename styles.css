@@ -705,13 +705,13 @@ tr:hover {
 }
 
 .section-title-with-icon.bigrun-title {
-    color: var(--bigrun-gold);
-    border-left: 5px solid var(--bigrun-gold);
+    color: var(--splat-purple);
+    border-left: 5px solid var(--splat-purple);
 }
 
 .section-title-with-icon.teamcontest-title {
-    color: var(--teamcontest-green);
-    border-left: 5px solid var(--teamcontest-green);
+    color: var(--splat-yellow);
+    border-left: 5px solid var(--splat-yellow);
 }
 
 .section-icon {
@@ -982,6 +982,187 @@ h1 .section-icon {
 .modal-close:hover {
     background: var(--splat-gray);
     color: var(--splat-yellow);
+}
+
+/* Big Run 标记 */
+.bigrun-badge {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 8px;
+    background: var(--splat-yellow);
+    color: #111;
+    font-size: 0.7rem;
+    font-weight: bold;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* 原始数据按钮与弹窗 */
+.modal-weapon-header {
+    position: relative;
+}
+
+.raw-data-btn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: var(--splat-gray);
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.raw-data-btn:hover {
+    color: var(--splat-yellow);
+    border-color: var(--splat-yellow);
+}
+
+#raw-data-modal {
+    z-index: 1100;
+}
+
+.raw-modal-content {
+    background: linear-gradient(135deg, var(--splat-dark) 0%, var(--splat-black) 100%);
+    border: 2px solid var(--splat-yellow);
+    border-radius: var(--border-radius);
+    width: min(1100px, 96vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    padding: 2rem;
+    animation: modalFadeIn 0.3s ease;
+}
+
+.raw-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.raw-modal-header h2 {
+    font-size: 1.2rem;
+    color: var(--text-primary);
+}
+
+.raw-version-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.raw-version-picker select {
+    background: var(--splat-gray);
+    color: var(--text-primary);
+    border: 1px solid var(--splat-yellow);
+    border-radius: 6px;
+    padding: 0.25rem 0.5rem;
+}
+
+.raw-section {
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--splat-gray);
+}
+
+.raw-section h3 {
+    color: var(--splat-yellow);
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+}
+
+.raw-param-count {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.4rem;
+}
+
+.raw-table-wrap {
+    max-height: 40vh;
+    overflow: auto;
+    border: 1px solid var(--splat-gray);
+    border-radius: 8px;
+}
+
+.raw-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+}
+
+.raw-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--splat-dark);
+    color: var(--splat-yellow);
+    text-align: left;
+    padding: 0.35rem 0.6rem;
+}
+
+.raw-table td {
+    padding: 0.25rem 0.6rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    vertical-align: top;
+    word-break: break-all;
+    font-family: ui-monospace, Consolas, monospace;
+}
+
+.raw-table td:first-child {
+    color: var(--text-secondary);
+    width: 55%;
+}
+
+.raw-table td:last-child {
+    color: var(--text-primary);
+}
+
+.raw-changes {
+    max-height: 32vh;
+    overflow: auto;
+    font-size: 0.78rem;
+}
+
+.raw-change-row {
+    display: flex;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.raw-change-row code {
+    flex: 0 0 42%;
+    color: var(--text-secondary);
+    word-break: break-all;
+}
+
+.raw-change-values {
+    color: var(--text-primary);
+    word-break: break-all;
+}
+
+.raw-change-values .raw-arrow {
+    color: var(--splat-yellow);
+    margin: 0 0.2rem;
+}
+
+.raw-change-values span {
+    display: inline-block;
+    margin-right: 0.2rem;
+}
+
+.raw-empty {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
 }
 
 .modal-weapon-header {

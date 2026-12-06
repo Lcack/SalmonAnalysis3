@@ -1,0 +1,341 @@
+{
+ "weapon": "Roller_Compact_Coop",
+ "versions": [
+  "099",
+  "100",
+  "110",
+  "111",
+  "120",
+  "200",
+  "210",
+  "300",
+  "310",
+  "400",
+  "410",
+  "500",
+  "510",
+  "520",
+  "600",
+  "610",
+  "700",
+  "710",
+  "720",
+  "800",
+  "810",
+  "900",
+  "910",
+  "920",
+  "930",
+  "1000",
+  "1010",
+  "1100",
+  "1101",
+  "1110",
+  "1120",
+  "1130",
+  "1200"
+ ],
+ "param_count": 436,
+ "params": {
+  "BodyParam.PaintParam.SpeedMax": [
+   [
+    "099",
+    0.152
+   ],
+   [
+    "1130",
+    0.16
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.DamageParam.Inside.DamageHighDistance": [
+   [
+    "099",
+    11.2
+   ],
+   [
+    "1130",
+    12.43
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.DamageParam.Inside.DamageLowDistance": [
+   [
+    "099",
+    11.2
+   ],
+   [
+    "1130",
+    12.43
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.DamageParam.Outside.DamageHighDistance": [
+   [
+    "099",
+    11.2
+   ],
+   [
+    "1130",
+    12.43
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.DamageParam.Outside.DamageLowDistance": [
+   [
+    "099",
+    11.2
+   ],
+   [
+    "1130",
+    12.43
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.Unit[0].UnitParam.CollisionParam.EndRadiusForPlayer": [
+   [
+    "099",
+    0.65
+   ],
+   [
+    "810",
+    0.7
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.Unit[1].UnitParam.CollisionParam.EndRadiusForPlayer": [
+   [
+    "099",
+    0.65
+   ],
+   [
+    "810",
+    0.7
+   ]
+  ],
+  "VerticalSwingUnitGroupParam.Unit[2].UnitParam.CollisionParam.EndRadiusForPlayer": [
+   [
+    "099",
+    0.6
+   ],
+   [
+    "810",
+    0.65
+   ]
+  ],
+  "WeaponRollParam.DashFrame": [
+   [
+    "099",
+    30
+   ],
+   [
+    "400",
+    20
+   ]
+  ],
+  "WeaponRollParam.SpeedDash": [
+   [
+    "099",
+    0.152
+   ],
+   [
+    "1130",
+    0.16
+   ]
+  ],
+  "WeaponRollParam.SpeedInkConsumeMax": [
+   [
+    "099",
+    0.152
+   ],
+   [
+    "1130",
+    0.16
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Inside.DamageHighDistance": [
+   [
+    "099",
+    6.2
+   ],
+   [
+    "810",
+    6.7
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Inside.DamageLowDistance": [
+   [
+    "099",
+    6.2
+   ],
+   [
+    "810",
+    6.7
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Inside.DamageMaxDistance": [
+   [
+    "099",
+    4.2
+   ],
+   [
+    "810",
+    4.7
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Inside.DamageMinDistance": [
+   [
+    "099",
+    8.2
+   ],
+   [
+    "810",
+    8.7
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Inside.Degree": [
+   [
+    "099",
+    12.0
+   ],
+   [
+    "510",
+    16.0
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Outside.DamageHighDistance": [
+   [
+    "099",
+    5.2
+   ],
+   [
+    "810",
+    5.7
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Outside.DamageLowDistance": [
+   [
+    "099",
+    5.2
+   ],
+   [
+    "810",
+    5.7
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Outside.DamageMaxDistance": [
+   [
+    "099",
+    2.7
+   ],
+   [
+    "810",
+    3.2
+   ]
+  ],
+  "WideSwingUnitGroupParam.DamageParam.Outside.DamageMinDistance": [
+   [
+    "099",
+    6.7
+   ],
+   [
+    "810",
+    7.2
+   ]
+  ],
+  "KnockBackByCanopyParam.$type": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    "spl__BulletRollerBodyKnockBackByCanopyParam"
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOff.AccelMax": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    750.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOff.AccelMin": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    700.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOff.MyVelocityRate": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    4800.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOff.OpponentVelocityRate": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    2000.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOn.AccelMax": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    750.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOn.AccelMin": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    700.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOn.MyVelocityRate": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    4800.0
+   ]
+  ],
+  "KnockBackByCanopyParam.KnockBackRollerPlayerDamageOn.OpponentVelocityRate": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "200",
+    2000.0
+   ]
+  ],
+  "BodyParam.CollisionParam.Radius": [
+   [
+    "099",
+    "<absent>"
+   ],
+   [
+    "1100",
+    0.4
+   ]
+  ]
+ }
+}

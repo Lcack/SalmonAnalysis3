@@ -208,6 +208,31 @@
         </div>
     </div>
 
+    <!-- 武器原始数据弹窗 -->
+    <div id="raw-data-modal" class="modal-overlay" style="display: none;" onclick="closeRawData(event)">
+        <div class="raw-modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeRawData()">×</button>
+            <div class="raw-modal-header">
+                <h2 id="raw-modal-title"></h2>
+                <label class="raw-version-picker">
+                    <span data-i18n="weapons.rawData.version">版本</span>
+                    <select id="raw-version-select" onchange="renderRawParams(this.value)"></select>
+                </label>
+            </div>
+            <section class="raw-section">
+                <h3 data-i18n="weapons.rawData.params">原始参数</h3>
+                <div class="raw-param-count" id="raw-param-count"></div>
+                <div class="raw-table-wrap">
+                    <table class="raw-table" id="raw-params-table"></table>
+                </div>
+            </section>
+            <section class="raw-section">
+                <h3 data-i18n="weapons.rawData.changes">随版本变化的参数</h3>
+                <div class="raw-changes" id="raw-changes-list"></div>
+            </section>
+        </div>
+    </div>
+
     <!-- 武器评分提示弹窗 -->
     <div id="notice-modal" class="modal-overlay" style="display: none;">
         <div class="notice-modal-content">

@@ -1,13 +1,13 @@
 # 打工武器六维评估与任务耦合模型
 
-本版本采用统一的六维定义，以同水平熟练玩家作为操作条件。主武器参数来自项目的 `weapon_data_1110` 合并快照；敌方生命值使用三代 Salmon Run Next Wave 数据核对。10.0.1版本的指标定义与本地1110参数快照分别记录。完整分析见[武器数据分析](../../../docs/weapon-analysis.md)。
+本版本采用统一的六维定义，以同水平熟练玩家作为操作条件。主武器参数来自项目的 `weapon_data_1110` 合并快照；敌方生命值使用三代 Salmon Run Next Wave 数据核对。10.0.1版本的指标定义与本地12.0.0参数快照分别记录。完整分析见[武器数据分析](../../../docs/weapon-analysis.md)。
 
 ## 指标定义
 
 | 字段 | 计算对象 | 原始量方向 |
 | --- | --- | --- |
 | Killing | 300、500、600盾加500本体、900、1200血五项生命值靶完成帧之和 | 越小越好 |
-| Mob Clearing | 2只400血、3只100血、3只40血的混合群清除帧 | 越小越好 |
+| Mob Clearing | Level 8 混合群（20 只 100 血、8 只 400 血、2 只 40 血）清除帧 | 越小越好 |
 | Range | 平地不起跳条件下的最远命中距离计算值 | 越大越好 |
 | Inking | 单位时间覆盖面积；按统一熟练度条件将墙涂与地涂设为一致 | 越大越好 |
 | Ink Efficiency | 一箱墨在已建模固定动作中可造成的最大伤害，排除碾压 | 越大越好 |
@@ -15,7 +15,7 @@
 
 六维展示分数为0.5–5.0，高分表示性能更有利。普通武器的对数第5和95百分位确定六维评分锚点，熊武器沿用该尺度。正式总分另用下述1–5分映射。
 
-每个生命值靶从满墨、未蓄力状态起步。600与500分阶段结算，前一阶段过量伤害丢弃；后续独立伤害事件可进入下一阶段。程序枚举完整固定动作，不在两种姿态之间免费转换。混合群中央场景使用2列4行点阵，同时输出分散与聚集情景。
+每个生命值靶从满墨、未蓄力状态起步。600与500分阶段结算，前一阶段过量伤害丢弃；后续独立伤害事件可进入下一阶段。程序枚举完整固定动作，不在两种姿态之间免费转换。清杂中央场景按解包配置的最高危险度 Level 8（333%）设置：目标数取第一波后半 `EnemyActiveMax=30`，构成按 `ZakoAppearWeight` Standard10 : Large4 : Small1 每 15 只一轮交错，使用 5 列 6 行点阵、间距 3.16；该间距约等于 `ActorInfo.json` 中 SakelienLarge 模型包围盒 X 宽度 3.315，是体型下限近似而非实测队形，`EnemyAppearInterval` 30F/20F 暂未进入时间轴。三种队形（grid/dispersed/clustered）仍用于敏感性检查。
 
 射程计算区分自然爆点中心、伤害外边缘及涂墨半径。滚筒衰减末端、浴缸首次落地等不完整参数保留对应方法标记。射击硬直主要参考日本逐帧实测表，缺测熊武器分别保留参数近似与无弹丸攻击的扩展口径。
 
@@ -51,9 +51,9 @@ python analysis/weapon_evaluation/v2/validate_v2.py
 python analysis/weapon_evaluation/v2/generate_figures_v2.py
 ```
 
-添加`--write`写入63把普通武器的总分和等级，六维变化仅限下述机制修正配置中明确记录的项目；8把熊武器及两条随机占位记录完整保留。不带该选项只输出分析产物。`weapon_data.before_v2.json`保存六维评估前的历史武器表，`weapon_data.before_overall.json`保存采用本次总分前的发布基线；`overall_config.json`记录1–5映射、未取整平均和等级边界。上一级`evaluation.json`提供动作初始表。
+添加`--write`写入 71 把武器的全部六维，并写入 63 把普通武器的总分和等级；8 把熊武器保留原总分与等级，两条随机占位记录完整保留。`weapon_data.before_v2.json`保存六维评估前的历史武器表，`weapon_data.before_overall.json`保存采用本次总分前的发布基线；`overall_config.json`记录1–5映射、未取整平均和等级边界。上一级`evaluation.json`提供动作初始表。
 
-2026年11月4日的机制核验明确LACT-450不产生滞留爆炸。该修正由`mechanism_corrections.json`独立记录：移除无效爆炸模式及满蓄爆风半径，允许写回LACT-450的Range由3.7修正为3.2；其余425个六维值、全部综合分与档位、熊武器和随机记录保持。`weapon_data.before_mechanism_20261104.json`保留修正前快照，既有历史基线不改写。
+2026年11月4日的机制核验明确LACT-450不产生滞留爆炸。该修正由`mechanism_corrections.json`独立记录：移除无效爆炸模式及满蓄爆风半径，LACT-450的Range由3.7修正为3.2。2026年12月6日的 Level 8 重算在此机制基础上重新计算全部 426 个六维值（其中清杂维度 66 个值与发布前不同），并重算 63 把普通武器的总分与档位；8 把熊武器的六维同步重算，总分与档位保留原值。`weapon_data.before_mechanism_20261104.json`保留机制修正前快照，既有历史基线不改写。
 
 ## 结果文件
 
@@ -75,4 +75,4 @@ python analysis/weapon_evaluation/v2/generate_figures_v2.py
 3. [日本前隙与后隙逐帧测量](https://wikiwiki.jp/splatoon3mix/検証/メインウェポン/前隙・後隙)。
 4. [日本主武器参数研究](https://wikiwiki.jp/splatoon3mix/検証/パラメータ情報/メイン)。
 5. [参数默认值说明](https://splatoonwiki.org/wiki/User:XarrotD/paramtable)。
-6. [1110原始参数仓库](https://github.com/Leanny/splat3/tree/main/data/parameter/1110/weapon)。
+6. [12.0.0原始参数仓库](https://github.com/Leanny/splat3/tree/main/data/parameter/1200/weapon)。
