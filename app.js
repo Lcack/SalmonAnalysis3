@@ -355,6 +355,9 @@ function changeLanguage(lang) {
         case 'weapons':
             renderWeapons();
             break;
+        case 'coopreward':
+            renderCoopRewardPage();
+            break;
     }
 
     // 如果在统计页，强制重新渲染图表以应用新字体
@@ -414,7 +417,8 @@ async function init() {
         await Promise.all([
             loadAllData(),
             loadLanguageData(),
-            loadNoticeData()
+            loadNoticeData(),
+            loadCoopRewardData()
         ]);
 
         // 更新静态文本
@@ -887,6 +891,9 @@ function showPage(pageId) {
         case 'weapons':
             renderWeapons();
             break;
+        case 'coopreward':
+            renderCoopRewardPage();
+            break;
     }
 
     // 滚动到顶部
@@ -1106,6 +1113,21 @@ function shouldShowBigRun() {
     return getActiveBigRun() !== null;
 }
 
+// 判断两个场次条目是否指同一次打工（首页当前场次与大型跑栏去重用）。
+// 同一时刻只可能有一个打工场次，开始时间相同即可认定为同一场；
+// 优先比较原始时间字符串，字符串格式不一致时退回时间戳比较。
+function isSameSchedule(a, b) {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    if (!a.Start_time || !b.Start_time) return false;
+
+    if (String(a.Start_time) === String(b.Start_time)) return true;
+
+    const startA = parseTimeString(a.Start_time);
+    const startB = parseTimeString(b.Start_time);
+    return !!(startA && startB && startA.getTime() === startB.getTime());
+}
+
 function renderBigRun() {
     const titleEl = document.getElementById('bigrun-section-title');
     const container = document.getElementById('bigrun-schedule');
@@ -1113,6 +1135,14 @@ function renderBigRun() {
 
     const latest = getActiveBigRun();
     if (!latest) {
+        titleEl.style.display = 'none';
+        container.innerHTML = '';
+        if (bigRunTimer) { clearInterval(bigRunTimer); bigRunTimer = null; }
+        return;
+    }
+
+    // 当前场次本身就是这次大型跑时，只保留「当前场次」一栏，不再重复展示
+    if (isSameSchedule(AppData.currentSchedule, latest)) {
         titleEl.style.display = 'none';
         container.innerHTML = '';
         if (bigRunTimer) { clearInterval(bigRunTimer); bigRunTimer = null; }
@@ -2869,6 +2899,669 @@ async function renderRawChanges(weaponId) {
     } catch (error) {
         list.innerHTML = `<p class="raw-empty">${t('weapons.rawData.noChanges')}</p>`;
     }
+}
+
+// ================================
+// 扭蛋预测（熊先生奖励进度条）
+// ================================
+const COOP_SEED_STORAGE = 'salmon_npln_id';
+const COOP_METER_LIMIT = 487;
+
+const CoopState = {
+    config: null,
+    abilities: null,
+    gearSets: null,
+    shifts: null,
+    selectedKey: null,
+    loaded: false
+};
+
+async function loadCoopRewardData() {
+    try {
+        const [configRes, abilityRes, gearRes] = await Promise.all([
+            fetch('./data/coop_reward_config.json'),
+            fetch('./data/coop_ability_names.json'),
+            fetch('./data/sr_gear.json')
+        ]);
+        if (!configRes.ok || !abilityRes.ok || !gearRes.ok) {
+            throw new Error('扭蛋数据加载失败');
+        }
+        CoopState.config = await configRes.json();
+        CoopState.abilities = await abilityRes.json();
+        CoopState.gearSets = await gearRes.json();
+        CoopState.loaded = true;
+    } catch (error) {
+        console.warn('扭蛋预测数据加载失败:', error);
+        CoopState.loaded = false;
+    }
+}
+
+function getCoopNplnId() {
+    try {
+        return localStorage.getItem(COOP_SEED_STORAGE) || '';
+    } catch (e) {
+        return '';
+    }
+}
+
+function setCoopNplnId(id) {
+    try {
+        if (id) localStorage.setItem(COOP_SEED_STORAGE, id);
+        else localStorage.removeItem(COOP_SEED_STORAGE);
+    } catch (e) {
+        console.warn('保存 NPLN ID 失败:', e);
+    }
+}
+
+function coopAbilityName(id) {
+    const names = CoopState.abilities && CoopState.abilities[id];
+    if (!names) return id;
+    if (currentLang === 'us') return names.en || names.cn || id;
+    if (currentLang === 'jp') return names.jp || names.cn || id;
+    return names.cn || id;
+}
+
+function coopNumber(value) {
+    const n = Number(value) || 0;
+    return n.toLocaleString();
+}
+
+function coopClamp(value, min, max) {
+    const n = parseInt(value, 10);
+    if (isNaN(n)) return min;
+    return Math.min(Math.max(n, min), max);
+}
+
+// 汇总所有可预测的场次（普通/大型跑来自 coop_schedule，团队打工来自 history）
+function buildCoopShifts() {
+    if (CoopState.shifts) return CoopState.shifts;
+
+    const map = new Map();
+    (AppData.schedules || []).forEach(s => {
+        if (!s || !s.Start_time || map.has(s.Start_time)) return;
+        const start = s.startTime || convertToLocalTime(parseTimeString(s.Start_time));
+        const end = s.endTime || convertToLocalTime(parseTimeString(s.End_time));
+        if (!start || isNaN(start.getTime())) return;
+        map.set(s.Start_time, {
+            key: s.Start_time,
+            start: start,
+            end: end,
+            mode: s.isBigRun ? 'CoopBigRun' : 'Coop'
+        });
+    });
+    (AppData.eggstraWorks || []).forEach(e => {
+        if (!e || !e.Start_time || map.has(e.Start_time)) return;
+        const start = convertToLocalTime(parseTimeString(e.Start_time));
+        const end = convertToLocalTime(parseTimeString(e.End_time));
+        if (!start || isNaN(start.getTime())) return;
+        map.set(e.Start_time, {
+            key: e.Start_time,
+            start: start,
+            end: end,
+            mode: 'CoopTeamContest'
+        });
+    });
+
+    const now = Date.now();
+    const list = Array.from(map.values()).filter(s => {
+        // 只保留当前进行中与未来场次，过去的场次不显示
+        if (!s.start) return false;
+        return s.end ? s.end.getTime() >= now : s.start.getTime() >= now;
+    });
+    list.sort((a, b) => a.start - b.start);
+
+    if (!CoopState.selectedKey || !list.some(s => s.key === CoopState.selectedKey)) {
+        const now = Date.now();
+        const current = AppData.currentSchedule && list.find(s => s.key === AppData.currentSchedule.Start_time);
+        const future = list.slice().reverse().find(s => s.start.getTime() > now);
+        CoopState.selectedKey = (current || future || list[0] || {}).key || null;
+    }
+    CoopState.shifts = list;
+    return list;
+}
+
+function getCoopSelectedShift() {
+    const list = buildCoopShifts();
+    return list.find(s => s.key === CoopState.selectedKey) || null;
+}
+
+function renderCoopShiftOptions() {
+    const list = buildCoopShifts();
+    const options = list.map(s => {
+        const modeLabel = t('coopReward.modes.' + s.mode);
+        const timeLabel = formatDateTimeHistory(s.start) + ' - ' + formatDateTimeHistory(s.end);
+        return `<option value="${escapeRawHtml(s.key)}"${s.key === CoopState.selectedKey ? ' selected' : ''}>${escapeRawHtml(timeLabel + ' · ' + modeLabel)}</option>`;
+    }).join('');
+    document.querySelectorAll('[data-coop-shift]').forEach(select => {
+        select.innerHTML = options;
+        if (CoopState.selectedKey) select.value = CoopState.selectedKey;
+    });
+}
+
+function onCoopShiftChange(value) {
+    CoopState.selectedKey = value;
+    document.querySelectorAll('[data-coop-shift]').forEach(select => {
+        if (select.value !== value) select.value = value;
+    });
+    renderCoopForecast();
+}
+
+function renderCoopSeedStatus(message, isError) {
+    const el = document.getElementById('coop-seed-status');
+    if (!el) return;
+    if (message) {
+        el.className = 'coop-status ' + (isError ? 'error' : 'ok');
+        el.textContent = message;
+        return;
+    }
+    const id = getCoopNplnId();
+    if (id) {
+        el.className = 'coop-status ok';
+        el.textContent = t('coopReward.seed.ok').replace('{id}', id);
+    } else {
+        el.className = 'coop-status';
+        el.textContent = t('coopReward.seed.none');
+    }
+}
+
+async function handleCoopSeedFile(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+
+    try {
+        const text = await file.text();
+        const json = JSON.parse(text);
+        const result = window.CoopReward.decodeFromGearJson(json);
+        if (!result.ok) {
+            const key = result.error === 'mismatch' ? 'errorMismatch' : 'errorNoKey';
+            renderCoopSeedStatus(t('coopReward.seed.' + key), true);
+            return;
+        }
+        setCoopNplnId(result.nplnId);
+        renderCoopSeedStatus();
+        renderCoopCalculator();
+        renderCoopForecast();
+    } catch (error) {
+        renderCoopSeedStatus(t('coopReward.seed.errorParse') + error.message, true);
+    }
+}
+
+function clearCoopSeed() {
+    setCoopNplnId('');
+    renderCoopSeedStatus();
+    renderCoopCalculator();
+    renderCoopForecast();
+}
+
+function coopSkillCircles(skills) {
+    return skills.map(skill => {
+        const alt = coopAbilityName(skill.id);
+        return `<span class="coop-skill-circle${skill.main ? ' main' : ''}" title="${escapeRawHtml(alt)}">` +
+            `<img src="images/skill/${escapeRawHtml(skill.id)}.png" alt="${escapeRawHtml(alt)}" loading="lazy">` +
+            `</span>`;
+    }).join('');
+}
+
+// 装备图片：本地 images/gear/ 优先，缺图时回退到原始外链
+// 边框颜色区分：当月装备=黄色，装备扭蛋=青色
+function coopGearImage(src, type) {
+    if (!src) return '';
+    const name = String(src).split('/').pop();
+    const cls = type === 'GearMonthly' ? 'coop-gear-icon monthly' : 'coop-gear-icon';
+    return `<img class="${cls}" src="images/gear/${escapeRawHtml(name)}" alt="gear" loading="lazy" ` +
+        `onerror="this.onerror=null;this.src='${escapeRawHtml(src)}'">`;
+}
+
+// 奖励类型 → 扭蛋图标与文字颜色
+function coopTypeMeta(row) {
+    const reward = row.reward || {};
+    switch (reward.kind) {
+        case 'money': return { icon: 'CapsuleIcon_00', cls: 'type-money' };
+        case 'ticket': return { icon: 'CapsuleIcon_01', cls: 'type-food' };
+        case 'drink': return { icon: 'CapsuleIcon_02', cls: 'type-drink' };
+        case 'chunk': return { icon: 'CapsuleIcon_03', cls: 'type-chunk' };
+        case 'gear':
+            return {
+                icon: reward.type === 'GearMonthly' ? 'CapsuleIcon_05' : 'CapsuleIcon_04',
+                cls: reward.type === 'GearMonthly' ? 'type-gear-monthly' : 'type-gear'
+            };
+        case 'scale':
+            if (reward.color === 'Gold') return { icon: 'CapsuleIcon_07', cls: 'scale-Gold' };
+            if (reward.color === 'Silver') return { icon: 'CapsuleIcon_06', cls: 'scale-Silver' };
+            return { icon: 'CapsuleIcon_08', cls: 'scale-Bronze' };
+        default:
+            return { icon: null, cls: '' };
+    }
+}
+
+function coopRewardDetail(row) {
+    const reward = row.reward || {};
+    switch (reward.kind) {
+        case 'money':
+            return `<span class="coop-inline">` +
+                `<img class="coop-inline-icon" src="images/misc/GiftMoneyIcon_00.png" alt="">` +
+                `<span class="coop-money">+${coopNumber(reward.amount)}</span></span>`;
+        case 'ticket': {
+            const coin = reward.ticket === 'Money50' ? 'CoinEXPIcon_00' : 'CoinEXPIcon_01';
+            const count = reward.amount > 1 ? `<span class="coop-ticket-count">×${reward.amount}</span>` : '';
+            return `<span class="coop-ticket">` +
+                `<img class="coop-ticket-base" src="images/food/GearPowerTicketBase.png" alt="">` +
+                `<img class="coop-ticket-icon" src="images/food/${coin}.png" alt="">` +
+                count +
+                `</span>`;
+        }
+        case 'drink':
+            return `<span class="coop-ticket-list">` + reward.skills.map(id => {
+                const name = coopAbilityName(id);
+                return `<span class="coop-ticket">` +
+                    `<img class="coop-ticket-base" src="images/food/GearPowerTicketBase.png" alt="">` +
+                    `<img class="coop-ticket-icon" src="images/skill/${escapeRawHtml(id)}.png" alt="${escapeRawHtml(name)}" title="${escapeRawHtml(name)}">` +
+                    `</span>`;
+            }).join('') + `</span>`;
+        case 'chunk': {
+            const name = coopAbilityName(reward.skill);
+            return `<span class="coop-chunk-badge">` +
+                `<img class="coop-chunk-base" src="images/misc/SkillIconPiece_00_black.png" alt="">` +
+                `<img class="coop-chunk-skill" src="images/skill/${escapeRawHtml(reward.skill)}.png" alt="${escapeRawHtml(name)}" title="${escapeRawHtml(name)}">` +
+                `<span class="coop-chunk-count">×${reward.amount}</span>` +
+                `</span>`;
+        }
+        case 'gear':
+            return `<span class="coop-gear-block">${coopGearImage(reward.gearImage, reward.type)}` +
+                `<span class="coop-gear-skills">${coopSkillCircles(reward.skills)}</span></span>`;
+        case 'scale': {
+            const idx = reward.color === 'Gold' ? '00' : reward.color === 'Silver' ? '01' : '02';
+            return `<span class="coop-inline">` +
+                `<img class="coop-inline-icon" src="images/coop/UrocoIcon_${idx}.png" alt="">` +
+                `<span>×${reward.amount}</span></span>`;
+        }
+        default:
+            return '-';
+    }
+}
+
+function coopRewardTypeLabel(row) {
+    const reward = row.reward || {};
+    if (reward.kind === 'gear') return t('coopReward.gearNames.' + reward.type);
+    if (reward.kind === 'scale') return t('coopReward.kinds.scale');
+    return t('coopReward.kinds.' + (reward.kind || 'none'));
+}
+
+function renderCoopForecast() {
+    const container = document.getElementById('coop-forecast-table');
+    if (!container) return;
+
+    if (!CoopState.loaded || !window.CoopReward) {
+        container.innerHTML = `<p class="hint">${t('common.loading')}</p>`;
+        return;
+    }
+
+    const nplnId = getCoopNplnId();
+    if (!nplnId) {
+        container.innerHTML = `<p class="hint">${t('coopReward.forecast.needSeed')}</p>`;
+        return;
+    }
+
+    const shift = getCoopSelectedShift();
+    if (!shift) {
+        container.innerHTML = `<p class="hint">${t('coopReward.forecast.empty')}</p>`;
+        return;
+    }
+
+    const countInput = document.getElementById('coop-forecast-count');
+    const count = coopClamp(countInput ? countInput.value : 24, 1, COOP_METER_LIMIT);
+
+    let rows;
+    try {
+        rows = window.CoopReward.calculateRewards({
+            config: CoopState.config,
+            gearSets: CoopState.gearSets,
+            nplnId: nplnId,
+            shiftKey: window.CoopReward.shiftKeyFromDate(shift.start),
+            mode: shift.mode,
+            fromKumaScale: 1,
+            count: count
+        });
+    } catch (error) {
+        console.error('扭蛋预测计算失败:', error);
+        container.innerHTML = `<p class="hint">${t('coopReward.forecast.empty')}</p>`;
+        return;
+    }
+
+    if (!rows.length) {
+        container.innerHTML = `<p class="hint">${t('coopReward.forecast.empty')}</p>`;
+        return;
+    }
+
+    const head = `
+        <tr>
+            <th>${t('coopReward.forecast.table.kuma')}</th>
+            <th>${t('coopReward.forecast.table.reward')}</th>
+            <th>${t('coopReward.forecast.table.rarity')}</th>
+            <th>${t('coopReward.forecast.table.detail')}</th>
+        </tr>`;
+
+    const body = rows.map(row => {
+        const meta = coopTypeMeta(row);
+        const typeIcon = meta.icon
+            ? `<img class="coop-type-icon" src="images/capsules/${meta.icon}.png" alt="">`
+            : '';
+        return `
+        <tr>
+            <td>${coopNumber(row.kumaScale * 100)}</td>
+            <td><span class="coop-type ${meta.cls}">${typeIcon}<span>${escapeRawHtml(coopRewardTypeLabel(row))}</span></span></td>
+            <td><span class="coop-rarity rarity-${row.rarity}">${row.rarityWeight ? row.rarityWeight + '%' : '-'}</span></td>
+            <td><span class="coop-detail">${coopRewardDetail(row)}</span></td>
+        </tr>`;
+    }).join('');
+
+    container.innerHTML = `<table class="coop-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+
+let coopCalcTier = 1;
+
+function coopKindLabel(kind) {
+    return t('coopReward.kinds.' + (kind === 'food' ? 'ticket' : kind));
+}
+
+function coopKindValueText(value, kind) {
+    if (kind === 'money') return coopNumber(Math.round(value));
+    return (Math.round(value * 100) / 100).toFixed(2);
+}
+
+function onCoopKindChange() {
+    const kindInput = document.getElementById('coop-calc-kind');
+    const kind = kindInput ? kindInput.value : 'money';
+    const tierRow = document.getElementById('coop-tier-row');
+    const daysGroup = document.getElementById('coop-calc-days-group');
+    const scaleGroup = document.getElementById('coop-calc-scale-group');
+    const isChunk = kind === 'chunk';
+    const isScale = kind === 'scale';
+    if (tierRow) tierRow.style.display = isChunk ? 'flex' : 'none';
+    if (scaleGroup) scaleGroup.style.display = isScale ? 'flex' : 'none';
+    if (!isChunk) coopCalcTier = 1;
+    if (daysGroup) daysGroup.style.display = (isChunk && coopCalcTier === 3) ? 'block' : 'none';
+    updateCoopTierButtons();
+    renderCoopCalculator();
+}
+
+function setCoopTier(tier) {
+    coopCalcTier = tier;
+    const daysGroup = document.getElementById('coop-calc-days-group');
+    if (daysGroup) daysGroup.style.display = (tier === 3) ? 'block' : 'none';
+    updateCoopTierButtons();
+    renderCoopCalculator();
+}
+
+function updateCoopTierButtons() {
+    document.querySelectorAll('#coop-tier-row .coop-tier').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.tier) === coopCalcTier);
+    });
+    const hint = document.getElementById('coop-calc-tier-hint');
+    if (hint) {
+        const key = coopCalcTier === 2 ? 'tierHint4000' : coopCalcTier === 3 ? 'tierHintDays' : 'tierHint1200';
+        hint.textContent = t('coopReward.calculator.' + key);
+    }
+}
+
+function renderCoopCalculator() {
+    const resultEl = document.getElementById('coop-calc-result');
+    if (!resultEl) return;
+
+    if (!CoopState.loaded || !window.CoopReward) {
+        resultEl.innerHTML = `<p class="hint">${t('common.loading')}</p>`;
+        return;
+    }
+
+    const kindInput = document.getElementById('coop-calc-kind');
+    const baseKind = kindInput ? kindInput.value : 'money';
+    let kind = baseKind;
+    let label;
+    if (baseKind === 'scale') {
+        const colorInput = document.getElementById('coop-calc-scale-color');
+        const color = colorInput ? colorInput.value : 'Gold';
+        kind = 'scale' + color;
+        label = t('coopReward.scale.' + color);
+    } else {
+        label = t('coopReward.kinds.' + (baseKind === 'food' ? 'ticket' : baseKind));
+    }
+    const amountInput = document.getElementById('coop-calc-amount');
+    const amount = Math.max(0, parseInt(amountInput ? amountInput.value : 0, 10) || 0);
+
+    if (!amount) {
+        resultEl.innerHTML = `<p class="hint">${t('coopReward.calculator.needAmount')}</p>`;
+        return;
+    }
+
+    // 碎片第三档：限制天数，反推每天需要打多少分
+    if (kind === 'chunk' && coopCalcTier === 3) {
+        const daysInput = document.getElementById('coop-calc-days');
+        const days = Math.max(1, parseInt(daysInput ? daysInput.value : 1, 10) || 1);
+        let daily;
+        try {
+            daily = window.CoopReward.dailyScoreFor(CoopState.config, amount, days);
+        } catch (error) {
+            console.error('每天分数计算失败:', error);
+            resultEl.innerHTML = `<p class="hint">${t('coopReward.forecast.empty')}</p>`;
+            return;
+        }
+        if (daily.score === null) {
+            resultEl.innerHTML = `<p class="coop-warning">${t('coopReward.calculator.noTarget')}</p>`;
+            return;
+        }
+        const expected = window.CoopReward.expectedUpToScore(CoopState.config, daily.score);
+        const resultText = t('coopReward.calculator.resultDays')
+            .replace('{days}', days)
+            .replace('{score}', coopNumber(daily.score))
+            .replace('{cells}', daily.cells);
+        const perDayText = t('coopReward.calculator.perDay')
+            .replace('{label}', label)
+            .replace('{value}', coopKindValueText(expected.chunk, 'chunk'));
+        resultEl.innerHTML = `
+            <p class="coop-ok">${resultText}</p>
+            <p class="hint">${perDayText}</p>
+            ${coopChunkNote(amount)}`;
+        return;
+    }
+
+    const maxScore = (kind === 'chunk' && coopCalcTier === 2) ? 4000 : 1200;
+    let result;
+    try {
+        result = window.CoopReward.sessionsFor(CoopState.config, kind, amount, maxScore);
+    } catch (error) {
+        console.error('期望场数计算失败:', error);
+        resultEl.innerHTML = `<p class="hint">${t('coopReward.forecast.empty')}</p>`;
+        return;
+    }
+
+    if (result.sessions === null) {
+        resultEl.innerHTML = `<p class="coop-warning">${t('coopReward.calculator.impossible')}</p>`;
+        return;
+    }
+
+    const resultKey = maxScore === 4000 ? 'result4000' : 'result1200';
+    const resultText = t('coopReward.calculator.' + resultKey)
+        .replace('{sessions}', result.sessions)
+        .replace('{gacha}', result.gacha)
+        .replace('{cells}', result.per.cells);
+    const perSessionText = t('coopReward.calculator.perSession')
+        .replace('{label}', label)
+        .replace('{value}', coopKindValueText(result.per[kind], kind));
+
+    resultEl.innerHTML = `
+        <p class="coop-ok">${resultText}</p>
+        <p class="hint">${perSessionText}</p>
+        ${kind === 'chunk' ? coopChunkNote(amount) : ''}`;
+}
+
+// 14 种技能碎片均匀随机：总碎片数换算成某一种指定技能的期望
+function coopChunkNote(amount) {
+    const text = t('coopReward.calculator.chunkNote')
+        .replace('{total}', coopNumber(amount))
+        .replace('{skill}', (amount / 14).toFixed(1));
+    return `<p class="hint">${text}</p>`;
+}
+
+// ================================
+// 期望公式弹窗
+// ================================
+function openCoopFormulaModal() {
+    renderCoopFormulaModal();
+    const modal = document.getElementById('coop-formula-modal');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeCoopFormulaModal(event) {
+    if (event && event.target !== event.currentTarget) return;
+    const modal = document.getElementById('coop-formula-modal');
+    if (modal) modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+// 稀有度权重表里每档会获得什么
+function coopFormulaRewardText(config, typeName, rarityName) {
+    if (typeName === 'GearMonthly' || typeName === 'GearRandom') {
+        const idx = window.CoopReward.RARITY.indexOf(rarityName);
+        const holes = idx - 1;
+        return holes > 0 ? t('coopReward.formula.gearSlots').replace('{n}', holes) : '-';
+    }
+    const capsule = (config.CapsuleInside || []).find(c =>
+        c.CapsuleType === typeName && c.CapsuleRarity === rarityName);
+    if (!capsule) return '-';
+    if (capsule.IsMoney) return `${coopNumber(capsule.Value)} ${t('coopReward.formula.moneyUnit')}`;
+    if (typeName === 'Food') return `${t('coopReward.ticket.' + capsule.Ticket)} ×${capsule.Value}`;
+    if (typeName === 'Drink') return `${t('coopReward.kinds.drink')} ×${capsule.Value}`;
+    if (typeName === 'GearSkillChip') return `${t('coopReward.kinds.chunk')} ×${capsule.Value}`;
+    if (typeName === 'UrokoSilver') return `${t('coopReward.scale.Silver')} ×${capsule.Value}`;
+    if (typeName === 'UrokoGold') return `${t('coopReward.scale.Gold')} ×${capsule.Value}`;
+    return '-';
+}
+
+function renderCoopFormulaModal() {
+    const body = document.getElementById('coop-formula-body');
+    if (!body) return;
+    if (!CoopState.loaded || !window.CoopReward) {
+        body.innerHTML = `<p class="hint">${t('common.loading')}</p>`;
+        return;
+    }
+
+    const CR = window.CoopReward;
+    const config = CoopState.config;
+    const per1200 = CR.expectedUpToScore(config, 1200);
+    const per4000 = CR.expectedUpToScore(config, 4000);
+
+    const typeLabel = (type) => {
+        if (type === 'Money') return t('coopReward.kinds.money');
+        if (type === 'Food') return t('coopReward.kinds.ticket');
+        if (type === 'Drink') return t('coopReward.kinds.drink');
+        if (type === 'GearSkillChip') return t('coopReward.kinds.chunk');
+        if (type === 'GearRandom' || type === 'GearMonthly') return t('coopReward.kinds.gear');
+        if (type === 'UrokoSilver') return t('coopReward.scale.Silver');
+        if (type === 'UrokoGold') return t('coopReward.scale.Gold');
+        return type;
+    };
+    const money = (v) => coopNumber(Math.round(v));
+    const num = (v) => (Math.round(v * 100) / 100).toFixed(2);
+
+    const typeRows = [
+        ['Money', config.RandomWeight.Money],
+        ['Food', config.RandomWeight.Food],
+        ['Drink', config.RandomWeight.Drink],
+        ['GearSkillChip', config.RandomWeight.GearSkillChip],
+        ['GearRandom', config.RandomWeight.GearRandom]
+    ].map(([type, weight]) =>
+        `<tr><td>${escapeRawHtml(typeLabel(type))}</td><td>${weight}</td><td>${weight}%</td></tr>`
+    ).join('');
+
+    const rarityRows = ['Money', 'Food', 'Drink', 'GearSkillChip', 'GearRandom', 'UrokoSilver', 'UrokoGold']
+        .map(type => {
+            const weights = (config.RarityWeight[type] && config.RarityWeight[type].Weight) || {};
+            const cell = (rarity) => {
+                const weight = weights[rarity] || 0;
+                if (!weight) return `<td><span class="coop-formula-chance">0%</span></td>`;
+                return `<td><span class="coop-formula-chance">${weight}%</span>` +
+                    `<span class="coop-formula-reward">${escapeRawHtml(coopFormulaRewardText(config, type, rarity))}</span></td>`;
+            };
+            return `<tr><td>${escapeRawHtml(typeLabel(type))}</td>${cell('Common')}${cell('Rare')}${cell('VeryRare')}</tr>`;
+        }).join('');
+
+    const expectedRows = `
+        <tr><td>${t('coopReward.kinds.money')}</td><td>${money(per1200.money)}</td><td>${money(per4000.money)}</td></tr>
+        <tr><td>${t('coopReward.kinds.drink')}</td><td>${num(per1200.drink)}</td><td>${num(per4000.drink)}</td></tr>
+        <tr><td>${t('coopReward.kinds.ticket')}</td><td>${num(per1200.food)}</td><td>${num(per4000.food)}</td></tr>
+        <tr><td>${t('coopReward.kinds.scale')}</td><td>${num(per1200.scale)}</td><td>${num(per4000.scale)}</td></tr>
+        <tr><td>${t('coopReward.kinds.chunk')}</td><td>${num(per1200.chunk)}</td><td>${num(per4000.chunk)}</td></tr>
+        <tr><td>${t('coopReward.formula.cells')}</td><td>${per1200.cells}</td><td>${per4000.cells}</td></tr>`;
+
+    const formulaText = [
+        'Random cell (KumaScale 1,3,4,7,9,10):',
+        'E_money = Σ_t (w_t / 100) × Σ_r (w_tr / W_t) × IsMoney(t,r) × Value(t,r)',
+        'E_drink = (23/100) × (0.4 × 1 + 0.1 × 4)                     = 0.184',
+        'E_food  = (23/100) × (0.4 × 1 + 0.1 × 1)                     = 0.115',
+        'E_chunk = (23/100) × (0.4 × 2 + 0.1 × 4)',
+        '        + (8/100)  × (0.5 × 1 + 0.4 × 2 + 0.1 × 3)           = 0.404',
+        '',
+        'RandomHit (KumaScale 6,12):',
+        'E_money = (23/100) × 32000 = 7360',
+        'E_drink = (23/100) × 4     = 0.92',
+        'E_food  = (23/100) × 1     = 0.23',
+        'E_chunk = (23/100) × 4 + (8/100) × 3 = 1.16',
+        '',
+        'Fixed cell:',
+        'E_gear(chunk)  = 0.5×1 + 0.4×2 + 0.1×3 = 1.6',
+        'E_urokoSilver  = 0.8×3 + 0.2×6 = 3.6',
+        'E_urokoGold    = 0.8×1 + 0.2×2 = 1.2',
+        '',
+        'Per shift (1200):',
+        'E_money = 6×4508 + 2×7360 = 41768',
+        'E_drink = 6×0.184 + 2×0.92 = 2.944',
+        'E_food  = 6×0.115 + 2×0.23 = 1.15',
+        'E_chunk = 6×0.404 + 2×1.16 + 2×1.6 = 7.944',
+        'E_scale = 3.6 + 1.2 = 4.8',
+        '',
+        'Per shift (4000):',
+        'E_chunk = 7.944 + 14 × 1.6 = 30.344'
+    ].join('\n');
+
+    body.innerHTML = `
+        <h3>${t('coopReward.formula.mechanismTitle')}</h3>
+        <ul>
+            <li>${t('coopReward.formula.mechanism1')}</li>
+            <li>${t('coopReward.formula.mechanism2')}</li>
+            <li>${t('coopReward.formula.mechanism3')}</li>
+            <li>${t('coopReward.formula.mechanism4')}</li>
+            <li>${t('coopReward.formula.mechanism5')}</li>
+        </ul>
+        <h3>${t('coopReward.formula.weightsTitle')}</h3>
+        <table class="coop-formula-table">
+            <thead><tr><th>${t('coopReward.formula.type')}</th><th>${t('coopReward.formula.weight')}</th><th>${t('coopReward.formula.chance')}</th></tr></thead>
+            <tbody>${typeRows}</tbody>
+        </table>
+        <h3>${t('coopReward.formula.rarityTitle')}</h3>
+        <table class="coop-formula-table coop-rarity-table">
+            <thead><tr><th>${t('coopReward.formula.type')}</th><th>Common</th><th>Rare</th><th>VeryRare</th></tr></thead>
+            <tbody>${rarityRows}</tbody>
+        </table>
+        <h3>${t('coopReward.formula.expectedTitle')}</h3>
+        <table class="coop-formula-table">
+            <thead><tr><th></th><th>${t('coopReward.formula.per1200')}</th><th>${t('coopReward.formula.per4000')}</th></tr></thead>
+            <tbody>${expectedRows}</tbody>
+        </table>
+        <h3>${t('coopReward.formula.formulaTitle')}</h3>
+        <pre class="coop-formula-pre">${escapeRawHtml(formulaText)}</pre>
+        <p class="hint">${t('coopReward.formula.chunkNote')}</p>`;
+}
+
+function renderCoopRewardPage() {
+    renderCoopSeedStatus();
+    renderCoopShiftOptions();
+    onCoopKindChange();
+    renderCoopForecast();
 }
 
 // ================================

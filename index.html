@@ -18,6 +18,7 @@
             <li onclick="showPage('history')" data-page="history" data-i18n="nav.history">历史记录</li>
             <li onclick="showPage('stats')" data-page="stats" data-i18n="nav.stats">活动统计</li>
             <li onclick="showPage('weapons')" data-page="weapons" data-i18n="nav.weapons">武器评分</li>
+            <li onclick="showPage('coopreward')" data-page="coopreward" data-i18n="nav.coopReward">扭蛋预测</li>
         </ul>
     </nav>
 
@@ -122,7 +123,7 @@
 
         <!-- Big Run 折线图 -->
         <div class="stats-section">
-            <h2 class="section-title-with-icon"><img src="images/icon/Badge_CoopBigRunTrophy_Lv00.png" alt="Big Run" class="section-icon"> <span data-i18n="stats.bigrun.title">Big Run 历史奖牌</span></h2>
+            <h2 class="section-title-with-icon stats-title stats-bigrun"><img src="images/icon/Badge_CoopBigRunTrophy_Lv00.png" alt="Big Run" class="section-icon"> <span data-i18n="stats.bigrun.title">Big Run 历史奖牌</span></h2>
             <div class="chart-container">
                 <canvas id="bigrun-chart"></canvas>
             </div>
@@ -130,7 +131,7 @@
 
         <!-- Eggstra Work 折线图 -->
         <div class="stats-section">
-            <h2 class="section-title-with-icon"><img src="images/icon/Badge_CoopContestTrophy_Lv02.png" alt="Eggstra Work" class="section-icon"> <span data-i18n="stats.eggstra.title">Eggstra Work 历史奖牌</span></h2>
+            <h2 class="section-title-with-icon stats-title stats-teamcontest"><img src="images/icon/Badge_CoopContestTrophy_Lv02.png" alt="Eggstra Work" class="section-icon"> <span data-i18n="stats.eggstra.title">Eggstra Work 历史奖牌</span></h2>
             <div class="chart-container">
                 <canvas id="eggstra-chart"></canvas>
             </div>
@@ -175,6 +176,90 @@
         <div id="weapon-grid" class="weapon-grid">
             <!-- 武器卡片会在这里渲染 -->
         </div>
+    </section>
+
+    <!-- 扭蛋预测页 -->
+    <section id="coopreward" class="page-content" style="display: none;">
+        <h1 class="section-title-with-icon"><img src="images/capsules/CapsuleIconNum_00.png" alt="扭蛋预测" class="section-icon"> <span data-i18n="coopReward.title">扭蛋预测</span></h1>
+
+        <!-- 1. 种子导入 -->
+        <div class="coop-panel">
+            <h2 class="coop-panel-title" data-i18n="coopReward.seed.title">导入 gear JSON</h2>
+            <p class="hint" data-i18n="coopReward.seed.hint">从 nxapi 的 splatoon3-seed 导出的 gear JSON 中读取 UserKey 与 H，解析出 NPLN ID。文件只在本机解析，不会上传。</p>
+            <div class="coop-row">
+                <label class="btn-secondary file-upload-label">
+                    <span data-i18n="coopReward.seed.import">导入 gear JSON</span>
+                    <input type="file" id="coop-seed-file" accept=".json,application/json" onchange="handleCoopSeedFile(event)" hidden>
+                </label>
+                <button type="button" class="btn-secondary" onclick="clearCoopSeed()" data-i18n="coopReward.seed.clear">清除种子</button>
+            </div>
+            <div id="coop-seed-status" class="coop-status"></div>
+        </div>
+
+        <!-- 2. 计算器 -->
+        <div class="coop-panel">
+            <div class="coop-panel-header">
+                <h2 class="coop-panel-title" data-i18n="coopReward.calculator.title">计算期望场次</h2>
+                <button type="button" class="coop-formula-btn" onclick="openCoopFormulaModal()" data-i18n="coopReward.formula.button">期望计算公式</button>
+            </div>
+            <p class="hint" data-i18n="coopReward.calculator.hint">选择奖励并填写目标数量，按常规场次（1200 分小保底）的奖励概率估算。</p>
+            <div class="filter-bar coop-controls">
+                <div class="filter-group">
+                    <label data-i18n="coopReward.calculator.reward">奖励类型：</label>
+                    <select id="coop-calc-kind" onchange="onCoopKindChange()">
+                        <option value="money" data-i18n="coopReward.kinds.money">金钱</option>
+                        <option value="drink" data-i18n="coopReward.kinds.drink">饮料券</option>
+                        <option value="food" data-i18n="coopReward.kinds.ticket">食物券</option>
+                        <option value="scale" data-i18n="coopReward.kinds.scale">鳞片</option>
+                        <option value="chunk" data-i18n="coopReward.kinds.chunk">碎片</option>
+                    </select>
+                </div>
+                <div class="filter-group" id="coop-calc-scale-group" style="display: none;">
+                    <label data-i18n="coopReward.calculator.scaleColor">鳞片颜色：</label>
+                    <select id="coop-calc-scale-color" onchange="renderCoopCalculator()">
+                        <option value="Gold" data-i18n="coopReward.scale.Gold">金鳞片</option>
+                        <option value="Silver" data-i18n="coopReward.scale.Silver">银鳞片</option>
+                        <option value="Bronze" data-i18n="coopReward.scale.Bronze">铜鳞片</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label data-i18n="coopReward.calculator.amount">目标数量：</label>
+                    <input type="number" id="coop-calc-amount" min="1" step="1" value="1" onchange="renderCoopCalculator()">
+                </div>
+                <div class="filter-group" id="coop-calc-days-group" style="display: none;">
+                    <label data-i18n="coopReward.calculator.days">限制天数：</label>
+                    <input type="number" id="coop-calc-days" min="1" step="1" value="7" onchange="renderCoopCalculator()">
+                </div>
+                <div class="filter-group">
+                    <button type="button" class="btn-primary" onclick="renderCoopCalculator()" data-i18n="coopReward.calculator.calculate">计算</button>
+                </div>
+            </div>
+            <div class="coop-tier-row" id="coop-tier-row" style="display: none;">
+                <button type="button" class="coop-tier active" data-tier="1" onclick="setCoopTier(1)" data-i18n="coopReward.calculator.tier1200">小保底 1200</button>
+                <button type="button" class="coop-tier" data-tier="2" onclick="setCoopTier(2)" data-i18n="coopReward.calculator.tier4000">大保底 4000</button>
+                <button type="button" class="coop-tier" data-tier="3" onclick="setCoopTier(3)" data-i18n="coopReward.calculator.tierDays">限制天数</button>
+            </div>
+            <div class="coop-tier-hint" id="coop-calc-tier-hint"></div>
+            <div id="coop-calc-result" class="coop-result"></div>
+        </div>
+
+        <!-- 3. 扭蛋预测 -->
+        <div class="coop-panel">
+            <h2 class="coop-panel-title" data-i18n="coopReward.forecast.title">扭蛋预测</h2>
+            <div class="filter-bar coop-controls">
+                <div class="filter-group coop-shift-group">
+                    <label data-i18n="coopReward.shift">场次：</label>
+                    <select id="coop-forecast-shift" data-coop-shift onchange="onCoopShiftChange(this.value)"></select>
+                </div>
+                <div class="filter-group">
+                    <label data-i18n="coopReward.forecast.count">显示条数：</label>
+                    <input type="number" id="coop-forecast-count" min="1" max="487" value="24" onchange="renderCoopForecast()">
+                </div>
+            </div>
+            <div id="coop-forecast-table" class="coop-table-wrapper"></div>
+        </div>
+
+        <p class="coop-note" data-i18n="coopReward.dataNote">奖励配置：12.0.0。预测由 NPLN ID 与场次种子推出，仅供参考。</p>
     </section>
 
     <!-- 页脚 -->
@@ -242,7 +327,17 @@
         </div>
     </div>
 
+    <!-- 扭蛋期望公式弹窗 -->
+    <div id="coop-formula-modal" class="modal-overlay" style="display: none;" onclick="closeCoopFormulaModal(event)">
+        <div class="modal-content coop-formula-modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeCoopFormulaModal()">×</button>
+            <h2 data-i18n="coopReward.formula.title">期望计算公式</h2>
+            <div id="coop-formula-body"></div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="coop-reward.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,72 @@
+{
+  "MainInk_Save": {
+    "cn": "提升墨汁效率（主要武器）",
+    "en": "Ink Saver (Main)",
+    "jp": "インク効率アップ(メイン)"
+  },
+  "SubInk_Save": {
+    "cn": "提升墨汁效率（次要武器）",
+    "en": "Ink Saver (Sub)",
+    "jp": "インク効率アップ(サブ)"
+  },
+  "InkRecovery_Up": {
+    "cn": "提升墨汁回复力",
+    "en": "Ink Recovery Up",
+    "jp": "インク回復力アップ"
+  },
+  "HumanMove_Up": {
+    "cn": "提升人类移动速度",
+    "en": "Run Speed Up",
+    "jp": "ヒト移動速度アップ"
+  },
+  "SquidMove_Up": {
+    "cn": "提升鱿鱼冲刺速度",
+    "en": "Swim Speed Up",
+    "jp": "イカダッシュ速度アップ"
+  },
+  "SpecialIncrease_Up": {
+    "cn": "提升特殊武器增加量",
+    "en": "Special Charge Up",
+    "jp": "スペシャル増加量アップ"
+  },
+  "RespawnSpecialGauge_Save": {
+    "cn": "降低特殊武器减少量",
+    "en": "Special Saver",
+    "jp": "スペシャル減少量ダウン"
+  },
+  "SpecialSpec_Up": {
+    "cn": "提升特殊武器性能",
+    "en": "Special Power Up",
+    "jp": "スペシャル性能アップ"
+  },
+  "RespawnTime_Save": {
+    "cn": "缩短复活时间",
+    "en": "Quick Respawn",
+    "jp": "復活時間短縮"
+  },
+  "JumpTime_Save": {
+    "cn": "缩短超级跳跃时间",
+    "en": "Quick Super Jump",
+    "jp": "スーパージャンプ時間短縮"
+  },
+  "SubSpec_Up": {
+    "cn": "提升次要武器性能",
+    "en": "Sub Power Up",
+    "jp": "サブ性能アップ"
+  },
+  "OpInkEffect_Reduction": {
+    "cn": "减轻对手墨汁影响",
+    "en": "Ink Resistance Up",
+    "jp": "相手インク影響軽減"
+  },
+  "SubEffect_Reduction": {
+    "cn": "减轻次要武器影响",
+    "en": "Sub Resistance Up",
+    "jp": "サブ影響軽減"
+  },
+  "Action_Up": {
+    "cn": "行动强化",
+    "en": "Intensify Action",
+    "jp": "アクション強化"
+  }
+}

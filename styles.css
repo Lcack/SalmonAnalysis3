@@ -693,6 +693,29 @@ tr:hover {
     margin-bottom: 3rem;
 }
 
+/* 活动统计里的区块标题：二级标题，比一级标题小，带左侧竖线 */
+.page-content h2.stats-title {
+    font-size: 1.6rem;
+    color: var(--splat-yellow);
+    border-left: 5px solid var(--splat-orange);
+    padding-left: 1rem;
+    margin: 2rem 0 1rem;
+}
+
+.page-content h2.stats-title .section-icon {
+    width: 1.8rem;
+    height: 1.8rem;
+}
+
+/* 竖线颜色对应各自奖牌图标：大型跑=蓝紫，团队打工=金 */
+.page-content h2.stats-title.stats-bigrun {
+    border-left-color: var(--splat-purple);
+}
+
+.page-content h2.stats-title.stats-teamcontest {
+    border-left-color: #ffd700;
+}
+
 .section-title-with-icon {
     display: flex;
     align-items: center;
@@ -1527,3 +1550,492 @@ h1 .section-icon {
 .mb-1 { margin-bottom: 0.5rem; }
 .mb-2 { margin-bottom: 1rem; }
 .mt-2 { margin-top: 1rem; }
+
+/* ================================
+   扭蛋预测
+   ================================ */
+.coop-panel {
+    background: var(--splat-dark);
+    border-radius: var(--border-radius);
+    padding: 1rem 1.5rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+}
+
+.coop-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.coop-panel-header .coop-panel-title {
+    margin-bottom: 0;
+}
+
+.coop-formula-btn {
+    flex: 0 0 auto;
+    padding: 0.4rem 0.9rem;
+    border: 2px solid var(--splat-yellow);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--splat-yellow);
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.coop-formula-btn:hover {
+    background: var(--splat-yellow);
+    color: var(--splat-black);
+}
+
+.coop-formula-modal {
+    max-width: 880px;
+    max-height: 86vh;
+    overflow-y: auto;
+}
+
+.coop-formula-modal h3 {
+    color: var(--splat-yellow);
+    font-size: 1rem;
+    margin: 1.2rem 0 0.5rem;
+}
+
+.coop-formula-modal ul {
+    margin: 0 0 0.5rem 1.2rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.coop-formula-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.coop-formula-table th,
+.coop-formula-table td {
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid var(--splat-gray);
+    text-align: left;
+}
+
+.coop-formula-table th {
+    background: var(--splat-black);
+    color: var(--splat-yellow);
+}
+
+/* 稀有度表：Common / Rare / VeryRare 三列等宽 */
+.coop-rarity-table {
+    table-layout: fixed;
+}
+
+.coop-rarity-table th:nth-child(1),
+.coop-rarity-table td:nth-child(1) {
+    width: 110px;
+}
+
+.coop-formula-chance {
+    display: block;
+}
+
+.coop-formula-reward {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+.coop-formula-pre {
+    background: var(--splat-black);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    white-space: pre;
+}
+
+.coop-panel .coop-panel-title {
+    margin-top: 0;
+}
+
+.coop-panel-title {
+    color: var(--splat-yellow);
+    font-size: 1.25rem;
+    margin-top: 0;
+    margin-bottom: 1rem;
+    border-left: 5px solid var(--splat-yellow);
+    padding-left: 0.75rem;
+    line-height: 1.2;
+}
+
+.coop-panel .hint {
+    display: block;
+    margin-bottom: 1rem;
+    color: var(--text-secondary);
+}
+
+.coop-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.coop-controls {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 1rem;
+    align-items: flex-end;
+}
+
+.coop-shift-group select {
+    min-width: 340px;
+    max-width: 100%;
+}
+
+.coop-status {
+    margin-top: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: var(--splat-black);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    word-break: break-all;
+}
+
+.coop-status.ok { color: var(--rating-green); }
+.coop-status.error { color: #e06767; }
+
+.coop-result { min-height: 1.5rem; }
+
+.coop-tier-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.coop-tier {
+    padding: 0.45rem 1rem;
+    border: 2px solid var(--splat-gray);
+    border-radius: 999px;
+    background: var(--splat-black);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.coop-tier:hover {
+    border-color: var(--splat-yellow);
+    color: var(--text-primary);
+}
+
+.coop-tier.active {
+    border-color: var(--splat-yellow);
+    background: var(--splat-yellow);
+    color: var(--splat-black);
+    font-weight: 700;
+}
+
+.coop-tier-hint {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+    min-height: 1.2rem;
+}
+
+.coop-ok { color: var(--rating-green); font-weight: 600; }
+.coop-warning { color: var(--splat-orange); font-weight: 600; }
+
+.coop-table-wrapper {
+    overflow-x: auto;
+    border-radius: var(--border-radius);
+    background: var(--splat-black);
+}
+
+.coop-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.coop-table th:nth-child(1),
+.coop-table td:nth-child(1) {
+    width: 96px;
+}
+
+.coop-table th:nth-child(2),
+.coop-table td:nth-child(2) {
+    width: 200px;
+}
+
+.coop-table th:nth-child(3),
+.coop-table td:nth-child(3) {
+    width: 96px;
+}
+
+.coop-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.coop-table td {
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+    vertical-align: middle;
+}
+
+.coop-detail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 42px;
+}
+
+.coop-type,
+.coop-rarity {
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.coop-type-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    flex: 0 0 auto;
+}
+
+.coop-type.type-money { color: #f7e500; }
+.coop-type.type-food { color: #ffa500; }
+.coop-type.type-drink { color: #00b4ff; }
+.coop-type.type-chunk { color: #5bd75b; }
+.coop-type.type-gear { color: #ff6ec7; }
+.coop-type.type-gear-monthly { color: #ffd700; }
+.coop-type.scale-Gold { color: #ffd700; }
+.coop-type.scale-Silver { color: #c0c0c0; }
+.coop-type.scale-Bronze { color: #cd7f32; }
+
+.coop-rarity.rarity-Common { color: var(--text-secondary); }
+.coop-rarity.rarity-Rare { color: var(--splat-cyan); }
+.coop-rarity.rarity-VeryRare { color: var(--splat-yellow); }
+.coop-rarity.rarity-SuperRare { color: var(--splat-orange); }
+
+.coop-skill-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--splat-gray);
+    background: var(--splat-black);
+    overflow: hidden;
+    vertical-align: middle;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+}
+
+.coop-skill-circle.main {
+    width: 42px;
+    height: 42px;
+    border-color: var(--splat-yellow);
+}
+
+.coop-skill-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.coop-gear-block {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.coop-gear-icon {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: var(--splat-black);
+    padding: 2px;
+    flex: 0 0 auto;
+    border: 2px solid var(--splat-cyan);
+    box-sizing: border-box;
+}
+
+.coop-gear-icon.monthly {
+    border-color: var(--splat-yellow);
+}
+
+.coop-gear-skills {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.coop-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.coop-inline-icon {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    flex: 0 0 auto;
+}
+
+.coop-chunk-badge {
+    position: relative;
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    flex: 0 0 auto;
+}
+
+.coop-chunk-base {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.coop-chunk-skill {
+    position: relative;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    margin-top: -4px;
+}
+
+.coop-chunk-count {
+    position: absolute;
+    right: -8px;
+    bottom: -4px;
+    z-index: 2;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    background: var(--splat-black);
+    border-radius: 6px;
+    padding: 0 4px;
+}
+
+.coop-ticket-list {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.coop-ticket {
+    position: relative;
+    display: inline-block;
+    width: 84px;
+    height: 42px;
+    vertical-align: middle;
+    flex: 0 0 auto;
+}
+
+.coop-ticket-base {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* 券底图左侧黑色区域：x 23..95 / 192、y 6..90 / 96；按需求整体右移 5px */
+.coop-ticket-icon {
+    position: absolute;
+    left: calc(11.98% + 5px);
+    top: 6.25%;
+    width: 38.02%;
+    height: 88.54%;
+    object-fit: contain;
+}
+
+.coop-ticket-count {
+    position: absolute;
+    right: 4px;
+    bottom: 2px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.coop-money {
+    color: var(--rating-green);
+    font-weight: 700;
+}
+
+.coop-note {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-align: center;
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .coop-shift-group select { min-width: 100%; }
+
+    .coop-table td,
+    .coop-table th {
+        padding: 0.4rem 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .coop-table th:nth-child(1),
+    .coop-table td:nth-child(1) {
+        width: 64px;
+    }
+
+    .coop-table th:nth-child(2),
+    .coop-table td:nth-child(2) {
+        width: 130px;
+    }
+
+    .coop-table th:nth-child(3),
+    .coop-table td:nth-child(3) {
+        width: 64px;
+    }
+
+    .coop-ticket {
+        width: 80px;
+        height: 40px;
+    }
+
+    .coop-type-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    .coop-gear-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .coop-skill-circle.main {
+        width: 34px;
+        height: 34px;
+    }
+}

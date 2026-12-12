@@ -4,7 +4,8 @@
       "home": "首页",
       "history": "历史记录",
       "stats": "活动统计",
-      "weapons": "武器评分"
+      "weapons": "武器评分",
+      "coopReward": "扭蛋预测"
     },
     "home": {
       "current": "当前场次",
@@ -139,6 +140,121 @@
       "startTime": "开始时间",
       "endTime": "结束时间"
     },
+    "coopReward": {
+      "title": "扭蛋预测",
+      "shift": "场次",
+      "seed": {
+        "title": "导入 gear JSON",
+        "hint": "从 nxapi 的 splatoon3-seed 导出的 gear JSON 中读取 UserKey 与 H，解析出 NPLN ID。文件只在本机解析，不会上传。",
+        "import": "导入 gear JSON",
+        "clear": "清除种子",
+        "none": "还没有种子。请先导入包含 key / h 字段的 gear JSON。",
+        "ok": "已读取 NPLN ID：{id}（已保存在本机浏览器）",
+        "loaded": "已恢复本机保存的种子",
+        "errorNoKey": "这个 JSON 里没有找到 key / h 字段，请确认是 nxapi 的 splatoon3-seed 导出文件。",
+        "errorMismatch": "key 与 h 校验不通过，无法解析 NPLN ID。",
+        "errorParse": "文件读取失败："
+      },
+      "calculator": {
+        "title": "计算期望场次",
+        "hint": "选择奖励并填写目标数量，按常规场次（1200 分小保底）的奖励概率估算。",
+        "reward": "奖励类型：",
+        "scaleColor": "鳞片颜色：",
+        "amount": "目标数量：",
+        "days": "限制天数：",
+        "calculate": "计算",
+        "needAmount": "请填写大于 0 的目标数量。",
+        "tier1200": "小保底 1200",
+        "tier4000": "大保底 4000",
+        "tierDays": "限制天数",
+        "tierHint1200": "按每场 1200 分（12 个扭蛋）计算",
+        "tierHint4000": "按每场 4000 分（约 26 个扭蛋）计算，1200 分后只有装备扭蛋",
+        "tierHintDays": "按天数反推每天需要打多少分",
+        "result1200": "按每场 1200 分（{cells} 个扭蛋）估算，约需 {sessions} 场（共 {gacha} 个扭蛋）。",
+        "result4000": "按每场 4000 分（{cells} 个扭蛋）估算，约需 {sessions} 场（共 {gacha} 个扭蛋）。",
+        "resultDays": "{days} 天内，每天需要约 {score} 分（约 {cells} 个扭蛋/天）。",
+        "perSession": "每场平均：{label} {value}",
+        "perDay": "每天需要：{label} {value}",
+        "impossible": "该目标无法通过常规场次达成。",
+        "noTarget": "无法在 20000 分内达成，请增加天数或降低目标。",
+        "chunkNote": "14 种技能碎片均匀随机：{total} 个总碎片约等于某一种指定技能 {skill} 个。想要某一种指定技能 N 个，请把目标设为 N×14。"
+      },
+      "formula": {
+        "button": "期望计算公式",
+        "title": "期望计算公式",
+        "mechanismTitle": "扭蛋机制",
+        "mechanism1": "普通场次 0–1200 分：每 100 分 1 个扭蛋，共 12 个。",
+        "mechanism2": "1200–4000 分：每 200 分 1 个，共 13 个。",
+        "mechanism3": "4000 分之后：每 400 分 1 个（只有装备扭蛋）。",
+        "mechanism4": "1200 分内的第 6、12 个扭蛋是 RandomHit，稀有度固定 VeryRare。",
+        "mechanism5": "1200 分之后只有装备扭蛋，不再产出金钱、饮料券、食物券和鳞片。",
+        "weightsTitle": "扭蛋类型权重",
+        "rarityTitle": "稀有度权重",
+        "expectedTitle": "每场期望产出",
+        "formulaTitle": "计算公式",
+        "chunkNote": "14 种技能碎片均匀随机：获得 N 个总碎片时，某一种指定技能的期望是 N/14。",
+        "type": "类型",
+        "weight": "权重",
+        "chance": "概率",
+        "per1200": "1200 分",
+        "per4000": "4000 分",
+        "cells": "扭蛋数",
+        "moneyUnit": "金币",
+        "gearSlots": "{n} 孔装备"
+      },
+      "forecast": {
+        "title": "扭蛋预测",
+        "count": "显示条数：",
+        "needSeed": "请先在上方导入 gear JSON。",
+        "empty": "没有可显示的结果。",
+        "table": {
+          "kuma": "分数",
+          "reward": "奖励",
+          "rarity": "稀有度",
+          "detail": "详情"
+        }
+      },
+      "rarity": {
+        "None": "无",
+        "Unknown": "未知",
+        "Common": "普通",
+        "Rare": "稀有",
+        "VeryRare": "极稀有",
+        "SuperRare": "超级稀有"
+      },
+      "kinds": {
+        "money": "金钱",
+        "ticket": "食物券",
+        "drink": "饮料券",
+        "chunk": "碎片",
+        "gear": "装备",
+        "scale": "鳞片",
+        "none": "无"
+      },
+      "modes": {
+        "Coop": "普通打工",
+        "CoopBigRun": "大型跑",
+        "CoopTeamContest": "团队打工竞赛"
+      },
+      "scale": {
+        "Bronze": "铜鳞片",
+        "Silver": "银鳞片",
+        "Gold": "金鳞片"
+      },
+      "ticket": {
+        "Money50": "金钱券 50%",
+        "Money100": "金钱券 100%"
+      },
+      "gearNames": {
+        "GearMonthly": "本场装备",
+        "GearRandom": "装备"
+      },
+      "skill": {
+        "main": "主",
+        "sub": "副"
+      },
+      "dataNote": "奖励配置：12.0.0。预测由 NPLN ID 与场次种子推出，仅供参考。"
+    },
     "footer": {
       "dataSource": "Data sourced from",
       "and": "&",
@@ -151,7 +267,8 @@
       "home": "home",
       "history": "history",
       "stats": "stats",
-      "weapons": "weapons"
+      "weapons": "weapons",
+      "coopReward": "gacha"
     },
     "home": {
       "current": "Now",
@@ -278,6 +395,121 @@
       "startTime": "Start Time",
       "endTime": "End Time"
     },
+    "coopReward": {
+      "title": "Gacha Forecast",
+      "shift": "Shift",
+      "seed": {
+        "title": "Import Gear JSON",
+        "hint": "Reads UserKey and H from a gear JSON exported by nxapi's splatoon3-seed and derives your NPLN ID. The file is parsed locally and never uploaded.",
+        "import": "Import Gear JSON",
+        "clear": "Clear Seed",
+        "none": "No seed yet. Import a gear JSON that contains key / h.",
+        "ok": "NPLN ID loaded: {id} (saved in this browser)",
+        "loaded": "Restored the seed saved in this browser",
+        "errorNoKey": "No key / h field found in this JSON. Make sure it is a splatoon3-seed export from nxapi.",
+        "errorMismatch": "key and h do not match, cannot derive the NPLN ID.",
+        "errorParse": "Failed to read file: "
+      },
+      "calculator": {
+        "title": "Expected Shifts Calculator",
+        "hint": "Choose a reward and enter the target amount. Estimates are based on regular shifts (1200-point soft pity).",
+        "reward": "Reward:",
+        "scaleColor": "Scale color:",
+        "amount": "Target amount:",
+        "days": "Days:",
+        "calculate": "Calculate",
+        "needAmount": "Enter a target amount greater than 0.",
+        "tier1200": "1200 cap",
+        "tier4000": "4000 cap",
+        "tierDays": "Within days",
+        "tierHint1200": "Based on 1200 points per shift (12 capsules)",
+        "tierHint4000": "Based on 4000 points per shift (~26 capsules); after 1200 only gear capsules appear",
+        "tierHintDays": "Derives how many points per day are needed",
+        "result1200": "Based on 1200 points per shift ({cells} capsules), about {sessions} shift(s) (≈ {gacha} capsules) are needed.",
+        "result4000": "Based on 4000 points per shift ({cells} capsules), about {sessions} shift(s) (≈ {gacha} capsules) are needed.",
+        "resultDays": "Within {days} day(s), you need about {score} points per day (≈ {cells} capsules/day).",
+        "perSession": "Average per shift: {label} {value}",
+        "perDay": "Per day: {label} {value}",
+        "impossible": "This target cannot be reached through regular shifts.",
+        "noTarget": "Not reachable within 20000 points; increase days or lower the target.",
+        "chunkNote": "The 14 ability chunks are uniformly random: {total} total chunks ≈ {skill} chunks of any one specific ability. For N chunks of a specific ability, set the target to N×14."
+      },
+      "formula": {
+        "button": "Expected Value Formula",
+        "title": "Expected Value Formula",
+        "mechanismTitle": "Capsule mechanic",
+        "mechanism1": "Regular shift 0–1200 points: 1 capsule per 100 points, 12 in total.",
+        "mechanism2": "1200–4000 points: 1 capsule per 200 points, 13 in total.",
+        "mechanism3": "After 4000 points: 1 capsule per 400 points (gear capsules only).",
+        "mechanism4": "The 6th and 12th capsules within 1200 points are RandomHit, with rarity fixed at VeryRare.",
+        "mechanism5": "After 1200 points only gear capsules appear; money, drink tickets, food tickets and scales stop.",
+        "weightsTitle": "Capsule type weights",
+        "rarityTitle": "Rarity weights",
+        "expectedTitle": "Expected output per shift",
+        "formulaTitle": "Formula",
+        "chunkNote": "The 14 ability chunks are uniformly random: with N total chunks, the expectation for one specific ability is N/14.",
+        "type": "Type",
+        "weight": "Weight",
+        "chance": "Chance",
+        "per1200": "1200 pts",
+        "per4000": "4000 pts",
+        "cells": "Capsules",
+        "moneyUnit": "coins",
+        "gearSlots": "{n}-slot gear"
+      },
+      "forecast": {
+        "title": "Gacha Forecast",
+        "count": "Rows:",
+        "needSeed": "Import a gear JSON above first.",
+        "empty": "No results to show.",
+        "table": {
+          "kuma": "Points",
+          "reward": "Reward",
+          "rarity": "Rarity",
+          "detail": "Detail"
+        }
+      },
+      "rarity": {
+        "None": "None",
+        "Unknown": "Unknown",
+        "Common": "Common",
+        "Rare": "Rare",
+        "VeryRare": "Very Rare",
+        "SuperRare": "Super Rare"
+      },
+      "kinds": {
+        "money": "Money",
+        "ticket": "Food ticket",
+        "drink": "Drink ticket",
+        "chunk": "Chunk",
+        "gear": "Gear",
+        "scale": "Scales",
+        "none": "None"
+      },
+      "modes": {
+        "Coop": "Regular",
+        "CoopBigRun": "Big Run",
+        "CoopTeamContest": "Eggstra Work"
+      },
+      "scale": {
+        "Bronze": "Bronze scales",
+        "Silver": "Silver scales",
+        "Gold": "Gold scales"
+      },
+      "ticket": {
+        "Money50": "Money ticket 50%",
+        "Money100": "Money ticket 100%"
+      },
+      "gearNames": {
+        "GearMonthly": "This shift's gear",
+        "GearRandom": "Gear"
+      },
+      "skill": {
+        "main": "Main",
+        "sub": "Sub"
+      },
+      "dataNote": "Reward config: 12.0.0. Predictions are derived from your NPLN ID and the shift seed; for reference only."
+    },
     "footer": {
       "dataSource": "Data sourced from",
       "and": "&",
@@ -290,7 +522,8 @@
       "home": "ホーム",
       "history": "履歴",
       "stats": "統計",
-      "weapons": "武器評価"
+      "weapons": "武器評価",
+      "coopReward": "ガチャ"
     },
     "home": {
       "current": "オープン",
@@ -416,6 +649,121 @@
       "empty": "-",
       "startTime": "開始時間",
       "endTime": "終了時間"
+    },
+    "coopReward": {
+      "title": "ガチャ予測",
+      "shift": "シフト",
+      "seed": {
+        "title": "gear JSON のインポート",
+        "hint": "nxapi の splatoon3-seed で出力した gear JSON から UserKey と H を読み取り、NPLN ID を求めます。ファイルはこの端末内でのみ解析され、アップロードされません。",
+        "import": "gear JSON をインポート",
+        "clear": "シードを削除",
+        "none": "シードがありません。key / h を含む gear JSON をインポートしてください。",
+        "ok": "NPLN ID を読み取りました：{id}（このブラウザに保存）",
+        "loaded": "このブラウザに保存されたシードを復元しました",
+        "errorNoKey": "この JSON に key / h が見つかりません。nxapi の splatoon3-seed の出力か確認してください。",
+        "errorMismatch": "key と h の照合に失敗し、NPLN ID を求められませんでした。",
+        "errorParse": "ファイルの読み込みに失敗しました："
+      },
+      "calculator": {
+        "title": "期待シフト数の計算",
+        "hint": "報酬を選んで目標数を入力してください。通常シフト（1200 ポイントの天井）の確率で計算します。",
+        "reward": "報酬：",
+        "scaleColor": "ウロコの色：",
+        "amount": "目標数：",
+        "days": "日数：",
+        "calculate": "計算",
+        "needAmount": "0 より大きい目標数を入力してください。",
+        "tier1200": "1200 ポイント",
+        "tier4000": "4000 ポイント",
+        "tierDays": "日数指定",
+        "tierHint1200": "1 シフト 1200 ポイント（12 個）で計算",
+        "tierHint4000": "1 シフト 4000 ポイント（約 26 個）で計算。1200 ポイント以降はギアカプセルのみ",
+        "tierHintDays": "日数から 1 日あたりの必要ポイントを逆算",
+        "result1200": "1 シフト 1200 ポイント（{cells} 個）で計算すると、約 {sessions} シフト（合計 {gacha} 個）必要です。",
+        "result4000": "1 シフト 4000 ポイント（{cells} 個）で計算すると、約 {sessions} シフト（合計 {gacha} 個）必要です。",
+        "resultDays": "{days} 日以内なら、1 日あたり約 {score} ポイント（約 {cells} 個/日）必要です。",
+        "perSession": "1 シフトあたりの平均：{label} {value}",
+        "perDay": "1 日あたり：{label} {value}",
+        "impossible": "この目標は通常シフトでは達成できません。",
+        "noTarget": "20000 ポイント以内では達成できません。日数を増やすか目標を下げてください。",
+        "chunkNote": "14 種類の欠片は均等ランダムです：合計 {total} 個は、特定の 1 種類の期待値で約 {skill} 個に相当します。特定の欠片を N 個集めたい場合は、目標を N×14 に設定してください。"
+      },
+      "formula": {
+        "button": "期待値の計算式",
+        "title": "期待値の計算式",
+        "mechanismTitle": "ガチャの仕組み",
+        "mechanism1": "通常シフト 0–1200 ポイント：100 ポイントごとに 1 個、合計 12 個。",
+        "mechanism2": "1200–4000 ポイント：200 ポイントごとに 1 個、合計 13 個。",
+        "mechanism3": "4000 ポイント以降：400 ポイントごとに 1 個（ギアカプセルのみ）。",
+        "mechanism4": "1200 ポイント以内の 6 個目と 12 個目は RandomHit で、レア度は VeryRare 固定です。",
+        "mechanism5": "1200 ポイント以降はギアカプセルのみで、金額・ドリンクチケット・フードチケット・ウロコは出ません。",
+        "weightsTitle": "ガチャの種類の重み",
+        "rarityTitle": "レア度の重み",
+        "expectedTitle": "1 シフトあたりの期待値",
+        "formulaTitle": "計算式",
+        "chunkNote": "14 種類の欠片は均等ランダムです：合計 N 個のとき、特定の 1 種類の期待値は N/14 です。",
+        "type": "種類",
+        "weight": "重み",
+        "chance": "確率",
+        "per1200": "1200 ポイント",
+        "per4000": "4000 ポイント",
+        "cells": "ガチャ数",
+        "moneyUnit": "コイン",
+        "gearSlots": "{n} スロットのギア"
+      },
+      "forecast": {
+        "title": "ガチャ予測",
+        "count": "表示件数：",
+        "needSeed": "先に上の gear JSON をインポートしてください。",
+        "empty": "表示できる結果がありません。",
+        "table": {
+          "kuma": "ポイント",
+          "reward": "報酬",
+          "rarity": "レア度",
+          "detail": "内容"
+        }
+      },
+      "rarity": {
+        "None": "なし",
+        "Unknown": "不明",
+        "Common": "コモン",
+        "Rare": "レア",
+        "VeryRare": "ベリーレア",
+        "SuperRare": "スーパーレア"
+      },
+      "kinds": {
+        "money": "金額",
+        "ticket": "フードチケット",
+        "drink": "ドリンクチケット",
+        "chunk": "欠片",
+        "gear": "ギア",
+        "scale": "ウロコ",
+        "none": "なし"
+      },
+      "modes": {
+        "Coop": "通常バイト",
+        "CoopBigRun": "ビッグラン",
+        "CoopTeamContest": "バイトチームコンテスト"
+      },
+      "scale": {
+        "Bronze": "ドロウロコ",
+        "Silver": "ギンウロコ",
+        "Gold": "キンウロコ"
+      },
+      "ticket": {
+        "Money50": "金額チケット 50%",
+        "Money100": "金額チケット 100%"
+      },
+      "gearNames": {
+        "GearMonthly": "今回のギア",
+        "GearRandom": "ギア"
+      },
+      "skill": {
+        "main": "メイン",
+        "sub": "サブ"
+      },
+      "dataNote": "報酬設定：12.0.0。予測は NPLN ID とシフトのシードに基づく参考値です。"
     },
     "footer": {
       "dataSource": "データソース",
