@@ -9,19 +9,84 @@ const WEAPON_FILE = path.join(DATA_DIR, 'weapon_data.json');
 const BIGRUN_FILE = path.join(DATA_DIR, 'history_bigrun.json');
 const EGGSTRA_FILE = path.join(DATA_DIR, 'history_EggstraWork.json');
 
-function buildDict(filePath, rootKey) {
-    if (!fs.existsSync(filePath)) return {};
+function readJson(filePath) {
+    const file = path.basename(filePath);
+    let content;
     try {
-        const rawData = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-        const dict = {};
-        const items = rawData[rootKey];
-        for (const key in items) {
-            if (items[key].name_en && items[key].name_zh) {
-                dict[items[key].name_en] = items[key].name_zh;
-            }
+        content = fs.readFileSync(filePath, 'utf8');
+    } catch (error) {
+        throw new Error(`无法读取 ${file}（${error.message}）`);
+    }
+    if (!content.trim()) throw new Error(`${file} 内容为空`);
+    try {
+        return JSON.parse(content);
+    } catch (error) {
+        throw new Error(`${file} 不是有效的 JSON（${error.message}）`);
+    }
+}
+
+function buildDict(filePath, rootKey) {
+    const items = readJson(filePath)?.[rootKey];
+    const dict = Object.create(null);
+    for (const item of Object.values(items || {})) {
+        if (!item?.name_en || !item.name_zh) {
+            throw new Error(`${path.basename(filePath)} 缺少中英文名称`);
         }
-        return dict;
-    } catch (e) { return {}; }
+        dict[item.name_en] = item.name_zh;
+    }
+    if (!Object.keys(dict).length) throw new Error(`${path.basename(filePath)} 缺少字典 ${rootKey}`);
+    return dict;
+}
+
+// 固定宽度的东八区时间经校验后可直接按字符串排序，避免依赖运行机器的时区。
+function validTime(value) {
+    if (!/^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}$/.test(value)) return false;
+    const ms = Date.parse(value.replaceAll('/', '-').replace(' ', 'T') + ':00+08:00');
+    return Number.isFinite(ms) && formatToUTC8(ms) === value;
+}
+
+function readSchedule(filePath, key) {
+    const data = readJson(filePath);
+    const rows = data?.[key];
+    const file = path.basename(filePath);
+    if (!Array.isArray(rows) || (filePath === SCHEDULE_FILE && !rows.length)) {
+        throw new Error(`${file} 的 ${key} 必须是${filePath === SCHEDULE_FILE ? '非空' : ''}数组`);
+    }
+    const numbers = new Set();
+    for (const [i, item] of rows.entries()) {
+        const no = Number(item?.no);
+        if (!Number.isSafeInteger(no) || no < 1 || numbers.has(no)) {
+            throw new Error(`${file} 第 ${i + 1} 条记录序号无效或重复`);
+        }
+        numbers.add(no);
+        if (!validTime(item.Start_time) || !validTime(item.End_time) || item.Start_time >= item.End_time) {
+            throw new Error(`${file} 第 ${no} 场起止时间无效`);
+        }
+        if (!item.Stage || !Array.isArray(item.Weapon) || item.Weapon.length !== 4 ||
+            item.Weapon.some(name => typeof name !== 'string' || !name.trim())) {
+            throw new Error(`${file} 第 ${no} 场场地或武器列表不完整`);
+        }
+        if (filePath === SCHEDULE_FILE && !['true', 'false'].includes(item.Is_Big_Run)) {
+            throw new Error(`${file} 第 ${no} 场 Is_Big_Run 无效`);
+        }
+    }
+    return data;
+}
+
+// 先写完同目录临时文件再替换，写入失败不会截断原文件。
+function saveJson(filePath, data) {
+    const tmp = `${filePath}.${process.pid}.tmp`;
+    try {
+        fs.writeFileSync(tmp, JSON.stringify(data, null, 4), 'utf8');
+        fs.renameSync(tmp, filePath);
+    } catch (error) {
+        try {
+            fs.unlinkSync(tmp);
+        } catch (cleanupError) {
+            if (cleanupError.code !== 'ENOENT') console.warn(`清理临时文件失败：${cleanupError.message}`);
+        }
+        throw new Error(`写入 ${path.basename(filePath)} 失败（${error.message}）`);
+    }
 }
 
 function formatToUTC8(isoString) {
@@ -35,46 +100,34 @@ function formatToUTC8(isoString) {
     return `${yyyy}/${MM}/${dd} ${HH}:${mm}`;
 }
 
-function getDuration(startIso, endIso) {
-    const d1 = new Date(startIso);
-    const d2 = new Date(endIso);
-    return String(Math.round((d2 - d1) / (1000 * 60 * 60)));
-}
-
-function getLatestFromFile(filePath, arrayKey) {
-    if (!fs.existsSync(filePath)) return { lastStartTimeMs: 0, lastNo: 0 };
+async function fetchSchedules() {
+    let response;
     try {
-        const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-        const items = data[arrayKey];
-        if (!items || items.length === 0) return { lastStartTimeMs: 0, lastNo: 0 };
-        // 分开取「最新开始时间」与「最大序号」：即使条目未按时间或序号排序，
-        // 也能保证下一个序号紧接该文件里已有的最大序号，而不会错用别的文件（如 coop_schedule）的序号。
-        let lastStartTimeMs = 0;
-        let lastNo = 0;
-        for (const item of items) {
-            const t = new Date(item.Start_time).getTime();
-            if (t > lastStartTimeMs) lastStartTimeMs = t;
-            const n = parseInt(item.no) || 0;
-            if (n > lastNo) lastNo = n;
-        }
-        return { lastStartTimeMs, lastNo };
-    } catch (e) {
-        return { lastStartTimeMs: 0, lastNo: 0 };
+        response = await fetch('https://splatoon3.ink/data/schedules.json', {
+            signal: AbortSignal.timeout(30000),
+            headers: { 'User-Agent': 'SalmonAnalysis3 schedule updater' }
+        });
+    } catch (error) {
+        const reason = error.name === 'TimeoutError' ? '请求超时（30 秒）' : error.cause?.message || error.message;
+        throw new Error(`请求 splatoon3.ink 失败（${reason}）`);
     }
-}
-
-// 安全性读取 JSON 文件：解析失败时返回 { ok: false }，并打印警告，
-// 避免某个数据文件损坏时中断整场更新（尤其是常规场次的更新）。
-function loadJson(filePath) {
-    if (!fs.existsSync(filePath)) return { ok: true, data: null };
+    if (!response.ok) {
+        throw new Error(`splatoon3.ink 返回 HTTP ${response.status} ${response.statusText || ''}`.trim());
+    }
+    let json;
     try {
-        const content = fs.readFileSync(filePath, 'utf-8');
-        if (!content.trim()) return { ok: true, data: null };
-        return { ok: true, data: JSON.parse(content) };
-    } catch (e) {
-        console.warn(`警告：${path.basename(filePath)} 是无效 JSON（${e.message}），本次跳过该文件的更新，不影响其他数据。`);
-        return { ok: false, data: null };
+        json = await response.json();
+    } catch (error) {
+        throw new Error(`读取 splatoon3.ink 的 JSON 响应失败（${error.message}）`);
     }
+    if (json?.errors?.length) throw new Error(`API 报错：${json.errors[0].message || '未提供详情'}`);
+    const groups = json?.data?.coopGroupingSchedule;
+    if (!groups) throw new Error('API 响应缺少 data.coopGroupingSchedule');
+    for (const group of ['regularSchedules', 'bigRunSchedules', 'teamContestSchedules']) {
+        if (group !== 'regularSchedules' && groups[group] == null) continue;
+        if (!Array.isArray(groups[group]?.nodes)) throw new Error(`API 响应中的 ${group}.nodes 不是数组`);
+    }
+    return groups;
 }
 
 // 金问号随机武器（Random Rare）的识别信息：
@@ -102,7 +155,7 @@ function backfillBigRunHistory(localData, bigRunData) {
     const existingStart = new Set(bigRunData.bigrun.map(x => x.Start_time));
     const localBigRuns = (localData.schedule || [])
         .filter(item => item.Is_Big_Run === "true")
-        .sort((a, b) => new Date(a.Start_time) - new Date(b.Start_time));
+        .sort((a, b) => a.Start_time.localeCompare(b.Start_time));
     let added = 0;
     for (const item of localBigRuns) {
         if (existingStart.has(item.Start_time)) continue;
@@ -153,250 +206,103 @@ function appendEggstraItems(eggstraData, items) {
 }
 
 async function updateSchedules() {
-    try {
-        console.log('正在加载本地字典数据...');
-        const stageDict = buildDict(STAGE_FILE, 'stage');
-        const bossDict = buildDict(BOSS_FILE, 'boss');
-        const weaponDict = buildDict(WEAPON_FILE, 'weapon');
+    console.log('正在加载本地字典数据...');
+    const localData = readSchedule(SCHEDULE_FILE, 'schedule');
+    const bigRunData = readSchedule(BIGRUN_FILE, 'bigrun');
+    const eggstraData = readSchedule(EGGSTRA_FILE, 'eggstrawork');
+    const stageDict = buildDict(STAGE_FILE, 'stage');
+    const bossDict = buildDict(BOSS_FILE, 'boss');
+    const weaponDict = buildDict(WEAPON_FILE, 'weapon');
 
-        let localData = { schedule: [] };
-        let lastNo = 0;
-        // 常规场次和 Big Run 都写入 coop_schedule.json，因此分别记录各自类型在本地的最新开始时间，
-        // 比对时各按各的类型进行，避免两类场次相互影响（例如 Big Run 晚于常规场次时，
-        // 用 Big Run 的时间去卡常规场次，导致场次重复录入、序号膨胀）。
-        let lastRegularMs = 0;
-        let lastBigRunMs = 0;
-
-        const scheduleLoad = loadJson(SCHEDULE_FILE);
-        if (scheduleLoad.ok && scheduleLoad.data) {
-            localData = scheduleLoad.data;
-            if (localData.schedule && localData.schedule.length > 0) {
-                for (const item of localData.schedule) {
-                    const t = new Date(item.Start_time).getTime();
-                    if (item.Is_Big_Run === "true") {
-                        if (t > lastBigRunMs) lastBigRunMs = t;
-                    } else {
-                        if (t > lastRegularMs) lastRegularMs = t;
-                    }
-                    const n = parseInt(item.no) || 0;
-                    if (n > lastNo) lastNo = n;
-                }
-                const fmtMs = ms => ms > 0 ? formatToUTC8(new Date(ms).toISOString()) : "无";
-                console.log(`读取到本地共 ${localData.schedule.length} 条数据。最新序号 ${lastNo}，最新常规场次 ${fmtMs(lastRegularMs)}，最新 Big Run ${fmtMs(lastBigRunMs)}。`);
-            }
+    let lastNo = 0;
+    let latestRegular = '';
+    let latestBigRun = '';
+    for (const item of localData.schedule) {
+        lastNo = Math.max(lastNo, Number(item.no));
+        if (item.Is_Big_Run === 'true') {
+            if (item.Start_time > latestBigRun) latestBigRun = item.Start_time;
+        } else if (item.Start_time > latestRegular) {
+            latestRegular = item.Start_time;
         }
+    }
+    console.log(`读取到本地共 ${localData.schedule.length} 条数据。最新序号 ${lastNo}。最新常规场次 ${latestRegular || '无'}，最新 Big Run ${latestBigRun || '无'}。`);
+    console.log('');
+    console.log('正在请求 splatoon3.ink 数据...');
+    const groups = await fetchSchedules();
 
-        console.log('正在请求 splatoon3.ink 数据...');
-        const response = await fetch('https://splatoon3.ink/data/schedules.json');
-        const jsonResponse = await response.json();
-        const coopGroupingSchedule = jsonResponse.data.coopGroupingSchedule;
-
-        const fetchedSchedules = [];
-
-        // --- 核心解析逻辑 ---
-        const parseNode = (node, isBigRun) => {
-            // 1. 检查 node 是否存在以及是否有时间
-            if (!node || !node.startTime || !node.endTime) return null;
-
-            // 2. 检查 setting 及其内部数据（关键防御）
-            const setting = node.coopStage ? node : node.setting; // 兼容不同API层级
-            
-            // 如果连场景信息都没有，说明是无效节点，跳过
-            if (!setting && !node.setting) return null;
-            
-            const finalSetting = node.setting || node;
-
-            const stageNameEn = finalSetting.coopStage?.name || "Unknown";
-            const bossNameEn = finalSetting.boss?.name || node.__splatoon3ink_king_salmonid_guess || "Unknown";
-            
-            // 3. 安全提取武器
-            let weaponsZh = ["未知", "未知", "未知", "未知"];
-            if (finalSetting.weapons && Array.isArray(finalSetting.weapons)) {
-                weaponsZh = finalSetting.weapons.map(w => resolveWeaponName(w, weaponDict));
+    function parseItems(nodes, label, latest = '', isBigRun = false) {
+        const items = new Map();
+        for (const [i, node] of (nodes || []).entries()) {
+            const start = Date.parse(node?.startTime);
+            const end = Date.parse(node?.endTime);
+            if (!(start < end)) throw new Error(`${label}第 ${i + 1} 条 API 数据缺少有效的起止时间`);
+            const time = formatToUTC8(start);
+            if (time <= latest || items.has(time)) continue;
+            const setting = node.setting || node;
+            const stage = setting.coopStage?.name;
+            const boss = setting.boss?.name || node.__splatoon3ink_king_salmonid_guess || 'Unknown';
+            if (!stage) throw new Error(`${label} ${time} 缺少场地名称`);
+            if (!Array.isArray(setting.weapons) || setting.weapons.length !== 4) {
+                throw new Error(`${label} ${time} 武器列表不完整，应有 4 把武器`);
             }
-
-            return {
-                no: "", 
-                Start_time: formatToUTC8(node.startTime),
-                End_time: formatToUTC8(node.endTime),
-                Duration: getDuration(node.startTime, node.endTime),
-                Is_Big_Run: isBigRun,
-                Stage: stageDict[stageNameEn] || stageNameEn,
-                King_Salmonid: bossDict[bossNameEn] || bossNameEn,
-                Weapon: weaponsZh
-            };
-        };
-
-        let totalNewRegular = 0;
-        let totalNewBigRun = 0;
-        let totalNewEggstra = 0;
-
-        // ========== 1. 处理 Regular（常规场次）==========
-        if (coopGroupingSchedule.regularSchedules?.nodes) {
-            coopGroupingSchedule.regularSchedules.nodes.forEach(node => {
-                const item = parseNode(node, "false");
-                if (item) fetchedSchedules.push(item);
+            const weapons = setting.weapons.map((weapon, index) => {
+                if (!weapon?.name) throw new Error(`${label} ${time} 第 ${index + 1} 把武器缺少名称`);
+                if (!weaponDict[weapon.name]) throw new Error(`${label} ${time} 武器字典未收录 ${weapon.name}`);
+                return resolveWeaponName(weapon, weaponDict);
+            });
+            items.set(time, {
+                no: '',
+                Start_time: time,
+                End_time: formatToUTC8(end),
+                Duration: String(Math.round((end - start) / 3600000)),
+                Is_Big_Run: String(isBigRun),
+                Stage: stageDict[stage] || stage,
+                King_Salmonid: bossDict[boss] || boss,
+                Weapon: weapons
             });
         }
+        return [...items.values()].sort((a, b) => a.Start_time.localeCompare(b.Start_time));
+    }
 
-        const newRegularItems = fetchedSchedules.filter(item => {
-            return new Date(item.Start_time).getTime() > lastRegularMs;
-        });
+    // 所有输入都通过校验后才开始写文件。按类型独立判新，主表按时间顺序追加。
+    const regular = parseItems(groups.regularSchedules.nodes, '常规场次', latestRegular);
+    const bigNodes = groups.bigRunSchedules?.nodes;
+    const teamNodes = groups.teamContestSchedules?.nodes;
+    const bigRuns = parseItems(bigNodes, '大型跑', latestBigRun, true);
+    const teams = parseItems(teamNodes, '团队打工');
+    const additions = [...regular, ...bigRuns].sort((a, b) => a.Start_time.localeCompare(b.Start_time));
+    for (const item of additions) {
+        item.no = String(++lastNo);
+        localData.schedule.push(item);
+    }
+    const historyAdded = backfillBigRunHistory(localData, bigRunData);
+    const teamAdded = appendEggstraItems(eggstraData, teams);
 
-        if (newRegularItems.length > 0) {
-            newRegularItems.sort((a, b) => new Date(a.Start_time) - new Date(b.Start_time));
-            newRegularItems.forEach(item => {
-                lastNo++;
-                item.no = String(lastNo);
-                localData.schedule.push(item);
-            });
-            totalNewRegular = newRegularItems.length;
-            console.log(`常规场次：新增 ${totalNewRegular} 条。`);
-        } else {
-            console.log('常规场次：没有发现比本地更新的场次。');
-        }
+    if (additions.length) saveJson(SCHEDULE_FILE, localData);
+    if (historyAdded) saveJson(BIGRUN_FILE, bigRunData);
+    if (teamAdded) saveJson(EGGSTRA_FILE, eggstraData);
 
-        // ========== 2. 处理 Big Run ==========
-        const bigRunLoad = loadJson(BIGRUN_FILE);
-        let bigRunData = null;
-        if (bigRunLoad.ok) {
-            bigRunData = bigRunLoad.data || { bigrun: [] };
-            if (!Array.isArray(bigRunData.bigrun)) bigRunData.bigrun = [];
-        } else {
-            console.log('Big Run：history_bigrun.json 已损坏，本次跳过 Big Run 历史更新（不影响常规场次）。');
-        }
-        let bigRunChanged = false;
-        const nextBigRunNo = () => String(Math.max(
-            0, ...bigRunData.bigrun.map(x => parseInt(x.no) || 0)) + 1);
+    console.log(regular.length ? `常规场次：新增 ${regular.length} 条。` : '常规场次：没有发现比本地更新的场次。');
+    if (!bigNodes?.length) console.log('大型跑：API 中无数据，跳过。');
+    else console.log(bigRuns.length ? `大型跑：新增 ${bigRuns.length} 条。` : '大型跑：API 中没有比本地更新的场次。');
+    if (historyAdded > bigRuns.length) {
+        console.log(`大型跑：从 coop_schedule 补全 ${historyAdded - bigRuns.length} 条历史记录。`);
+    }
+    if (!teamNodes?.length) console.log('团队打工：API 中无数据，跳过。');
+    else console.log(teamAdded ? `团队打工：新增 ${teamAdded} 条。` : '团队打工：API 中的场次都已在历史记录中，没有新增。');
 
-        // 2a. API 中的新 Big Run：同时写入 coop_schedule 与 history_bigrun
-        const newBigRunItems = [];
-        if (bigRunData && coopGroupingSchedule.bigRunSchedules?.nodes && coopGroupingSchedule.bigRunSchedules.nodes.length > 0) {
-            coopGroupingSchedule.bigRunSchedules.nodes.forEach(node => {
-                const item = parseNode(node, "true");
-                if (item && new Date(item.Start_time).getTime() > lastBigRunMs) {
-                    newBigRunItems.push(item);
-                }
-            });
-
-            if (newBigRunItems.length > 0) {
-                newBigRunItems.sort((a, b) => new Date(a.Start_time) - new Date(b.Start_time));
-                newBigRunItems.forEach(item => {
-                    if (bigRunData.bigrun.some(x => x.Start_time === item.Start_time)) return;
-                    // 写入 coop_schedule.json
-                    lastNo++;
-                    item.no = String(lastNo);
-                    item.Duration = "48";
-                    localData.schedule.push(item);
-
-                    // 写入 history_bigrun.json：金银铜固定 135/110/85，旧条目不在本循环内
-                    bigRunData.bigrun.push({
-                        no: nextBigRunNo(),
-                        Start_time: item.Start_time,
-                        End_time: item.End_time,
-                        Duration: "48",
-                        Is_Big_Run: "true",
-                        Stage: item.Stage,
-                        King_Salmonid: item.King_Salmonid,
-                        Weapon: item.Weapon,
-                        Gold: 135,
-                        Silver: 110,
-                        Bronze: 85
-                    });
-                    bigRunChanged = true;
-                    totalNewBigRun++;
-                });
-                console.log(`Big Run：API 新增 ${totalNewBigRun} 条。`);
-            } else {
-                console.log('Big Run：API 中没有比本地更新的场次。');
-            }
-        } else if (!coopGroupingSchedule.bigRunSchedules?.nodes) {
-            console.log('Big Run：API 中无数据，跳过 API 新增。');
-        }
-
-        // 2b. 用 coop_schedule 补全 history_bigrun 缺失的场次。
-        // 只补充新场次，已有条目的金银铜与其他字段保持原值，绝不替换旧数据。
-        if (bigRunData) {
-            const backfilled = backfillBigRunHistory(localData, bigRunData);
-            if (backfilled > 0) {
-                bigRunChanged = true;
-                totalNewBigRun += backfilled;
-                console.log(`Big Run：从 coop_schedule 补全 ${backfilled} 条历史记录。`);
-            }
-        }
-
-        if (bigRunData && bigRunChanged) {
-            fs.writeFileSync(BIGRUN_FILE, JSON.stringify(bigRunData, null, 4), 'utf-8');
-            console.log(`Big Run：history_bigrun 已更新，共 ${bigRunData.bigrun.length} 条。`);
-        }
-
-        // ========== 3. 处理 Team Contest（团队竞赛 / Eggstra Work）==========
-        // 与 Big Run 相同：只按 Start_time 补缺，不改已有条目的任何字段；
-        // 新条目的金银铜留空，因为每期团队打工的奖牌线不同。
-        const eggstraLoad = loadJson(EGGSTRA_FILE);
-        if (!eggstraLoad.ok) {
-            console.log('Team Contest：history_EggstraWork.json 已损坏，本次跳过更新。');
-        } else {
-            const eggstraData = eggstraLoad.data || { eggstrawork: [] };
-            if (!Array.isArray(eggstraData.eggstrawork)) eggstraData.eggstrawork = [];
-
-            const newEggstraItems = [];
-            if (coopGroupingSchedule.teamContestSchedules?.nodes && coopGroupingSchedule.teamContestSchedules.nodes.length > 0) {
-                coopGroupingSchedule.teamContestSchedules.nodes.forEach(node => {
-                    if (!node || !node.startTime || !node.endTime) return;
-                    const finalSetting = node.setting || node;
-                    const stageNameEn = finalSetting.coopStage?.name || "Unknown";
-
-                    let weaponsZh = ["未知", "未知", "未知", "未知"];
-                    if (finalSetting.weapons && Array.isArray(finalSetting.weapons)) {
-                        weaponsZh = finalSetting.weapons.map(w => resolveWeaponName(w, weaponDict));
-                    }
-
-                    newEggstraItems.push({
-                        Start_time: formatToUTC8(node.startTime),
-                        End_time: formatToUTC8(node.endTime),
-                        Stage: stageDict[stageNameEn] || stageNameEn,
-                        Weapon: weaponsZh
-                    });
-                });
-            }
-
-            if (newEggstraItems.length > 0) {
-                newEggstraItems.sort((a, b) => new Date(a.Start_time) - new Date(b.Start_time));
-                const added = appendEggstraItems(eggstraData, newEggstraItems);
-                if (added > 0) {
-                    fs.writeFileSync(EGGSTRA_FILE, JSON.stringify(eggstraData, null, 4), 'utf-8');
-                    totalNewEggstra = added;
-                    console.log(`Team Contest：新增 ${added} 条（已更新 history_EggstraWork），共 ${eggstraData.eggstrawork.length} 条。`);
-                } else {
-                    console.log('Team Contest：API 中的场次都已在历史记录中，没有新增。');
-                }
-            } else {
-                console.log('Team Contest：API 中无数据，跳过。');
-            }
-        }
-
-        // ========== 写入 coop_schedule.json ==========
-        if (totalNewRegular > 0 || totalNewBigRun > 0) {
-            fs.writeFileSync(SCHEDULE_FILE, JSON.stringify(localData, null, 4), 'utf-8');
-        }
-
-        // ========== 汇总 ==========
-        const totalNew = totalNewRegular + totalNewBigRun + totalNewEggstra;
-        if (totalNew === 0) {
-            console.log('汇总：所有类型均无新场次，未进行任何更新。');
-        } else {
-            console.log(`汇总：成功更新！常规 +${totalNewRegular}，Big Run +${totalNewBigRun}，Team Contest +${totalNewEggstra}。coop_schedule 总计: ${localData.schedule.length}`);
-        }
-
-    } catch (error) {
-        console.error('更新过程中发生严重错误:');
-        console.error(error);
+    if (!additions.length && !teamAdded && !historyAdded) {
+        console.log('汇总：所有类型均无新场次，未进行任何更新。');
+    } else {
+        console.log(`汇总：成功更新！常规 +${regular.length}，Big Run +${bigRuns.length}，Team Contest +${teamAdded}。coop_schedule 总计: ${localData.schedule.length}`);
     }
 }
 
 if (require.main === module) {
-    updateSchedules();
+    updateSchedules().catch(error => {
+        console.error(`汇总：更新失败！原因：${error.message}`);
+        process.exitCode = 1;
+    });
 }
 
 module.exports = { backfillBigRunHistory, appendEggstraItems };

@@ -3,51 +3,108 @@ name: Daily Schedule Update
 on:
   schedule:
     - cron: '30 23 * * *'
-  workflow_dispatch: 
+  workflow_dispatch:
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: write
     steps:
       - name: 检出代码
+        id: checkout
         uses: actions/checkout@v4
 
       - name: 安装 Node.js
+        id: setup
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
       - name: 运行更新脚本
+        id: update
+        shell: bash
         run: |
-          node update_schedule.js > run_log.txt 2>&1
-          cat run_log.txt
-          echo "MSG_BODY<<EOF" >> $GITHUB_ENV
-          cat run_log.txt >> $GITHUB_ENV
-          echo "EOF" >> $GITHUB_ENV
+          set -o pipefail
+          node update_schedule.js 2>&1 | tee "$RUNNER_TEMP/schedule.log"
 
       - name: 提交更新后的 JSON 到仓库
+        id: publish
+        shell: bash
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add data/coop_schedule.json data/history_bigrun.json data/history_EggstraWork.json
-          git commit -m "自动更新打工场次: $(date)" || echo "没有新数据需要提交"
-          git push
+          set -e
+          run_git() {
+            git "$@" 2> "$RUNNER_TEMP/publish.log" || {
+              status=$?
+              echo "git $1 失败（退出码 $status）" >> "$RUNNER_TEMP/publish.log"
+              cat "$RUNNER_TEMP/publish.log" >&2
+              exit "$status"
+            }
+          }
+          run_git config --local user.email "action@github.com"
+          run_git config --local user.name "GitHub Action"
+          run_git add data/coop_schedule.json data/history_bigrun.json data/history_EggstraWork.json
+          if git diff --cached --quiet; then
+            echo "没有新数据需要提交"
+            exit 0
+          fi
+          run_git commit -m "自动更新打工场次: $(date)"
+          run_git push
+
+      - name: 整理运行报告
+        id: report
+        if: always()
+        shell: bash
+        env:
+          CHECKOUT: ${{ steps.checkout.outcome }}
+          SETUP: ${{ steps.setup.outcome }}
+          UPDATE: ${{ steps.update.outcome }}
+          PUBLISH: ${{ steps.publish.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          delimiter=$(openssl rand -hex 16)
+          {
+            echo "body<<$delimiter"
+            echo "脚本运行结果："
+            if [[ "$CHECKOUT" != success ]]; then
+              echo "更新失败！检出仓库失败，更新脚本未运行。"
+            elif [[ "$SETUP" != success ]]; then
+              echo "更新失败！Node.js 环境准备失败，更新脚本未运行。"
+            elif [[ "$UPDATE" != success ]]; then
+              echo "更新失败，已跳过提交和推送。"
+              if [[ -s "$RUNNER_TEMP/schedule.log" ]]; then
+                cat "$RUNNER_TEMP/schedule.log"
+              else
+                echo "更新脚本未输出日志，请查看工作流详情。"
+              fi
+            elif [[ "$PUBLISH" != success ]]; then
+              echo "更新失败！脚本已执行，但 Git 提交或推送失败。"
+              if [[ -s "$RUNNER_TEMP/publish.log" ]]; then
+                tail -n 12 "$RUNNER_TEMP/publish.log" | sed -E 's#https?://[^ ]+#[仓库地址]#g'
+              fi
+            else
+              cat "$RUNNER_TEMP/schedule.log"
+            fi
+            if [[ "$PUBLISH" != success ]]; then
+              printf '\n工作流详情：%s\n' "$RUN_URL"
+            fi
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
 
       - name: 发送运行结果到邮箱
-        if: always() 
+        if: always()
         uses: dawidd6/action-send-mail@v3
         with:
-          server_address: smtp.qq.com 
+          server_address: smtp.qq.com
           server_port: 465
-          username: ${{ secrets.MAIL_USERNAME }} 
-          password: ${{ secrets.MAIL_PASSWORD }} 
-          subject: 鲑鱼跑数据更新报告
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: ${{ failure() && '【更新失败】鲑鱼跑数据更新报告' || '鲑鱼跑数据更新报告' }}
           to: ${{ secrets.MY_RECEIVE_EMAIL }}
           from: GitHub-Salmon-Bot
           secure: true
           priority: normal
-          body: |
-            脚本运行结果：
-            ${{ env.MSG_BODY }}
+          body: ${{ steps.report.outputs.body || '生成运行报告失败，请查看 GitHub Actions 日志。' }}

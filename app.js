@@ -430,9 +430,6 @@ async function init() {
         // 加载用户对武器评分的修改
         loadUserWeaponEdits();
 
-        // 计算当前和未来场次
-        calculateSchedules();
-        
         // 初始化筛选器选项
         initFilters();
         
@@ -496,27 +493,27 @@ async function loadAllData() {
     AppData.weapons = weaponsJson.weapon || {};
     AppData.stages = stagesJson.stage || {};
     AppData.bosses = bossesJson.boss || {};
-    AppData.schedules = schedulesJson.schedule || [];
-    AppData.bigRuns = bigRunJson.bigrun || [];
-    AppData.eggstraWorks = eggstraJson.eggstrawork || [];
+    AppData.schedules = (schedulesJson.schedule || []).map(parseShift);
+    AppData.bigRuns = (bigRunJson.bigrun || []).map(parseShift);
+    AppData.eggstraWorks = (eggstraJson.eggstrawork || []).map(parseShift);
     
     // 构建武器名称映射
     buildWeaponNameMap();
 }
 
 function buildWeaponNameMap() {
-    // 建立武器中文名到武器对象的映射
-    Object.values(AppData.weapons).forEach(weapon => {
-        if (weapon.name_zh) {
-            AppData.weaponNameMap.set(weapon.name_zh, weapon);
+    AppData.weaponNameMap.clear();
+    for (const weapon of Object.values(AppData.weapons)) {
+        for (const name of [weapon.name_zh, weapon.name_en, weapon.name_jp]) {
+            if (name) AppData.weaponNameMap.set(name, weapon);
         }
-        if (weapon.name_en) {
-            AppData.weaponNameMap.set(weapon.name_en, weapon);
-        }
-        if (weapon.name_jp) {
-            AppData.weaponNameMap.set(weapon.name_jp, weapon);
-        }
-    });
+    }
+    // 第 11、292 场的原始名称有误，仅读取时兼容，保留历史文件。
+    const aliases = { 'ドラヨコヅナパー': 'ドライブワイパー', 'バレルスピナー甲': 'バレルスピナー' };
+    for (const [alias, name] of Object.entries(aliases)) {
+        const weapon = AppData.weaponNameMap.get(name);
+        if (weapon) AppData.weaponNameMap.set(alias, weapon);
+    }
 }
 
 function loadCustomScores() {
@@ -542,24 +539,6 @@ function applyCustomScores() {
             AppData.weapons[weaponId].rating = rating;
         }
     });
-}
-
-// ================================
-// 时区处理
-// ================================
-// JSON 数据使用的基准时区（东八区）
-const DATA_TIMEZONE = 'Asia/Shanghai';
-const DATA_TIMEZONE_OFFSET = -8 * 60; // 东八区相对于 UTC 的分钟数（负值表示东时区）
-
-// 获取用户本地时区与数据时区的时差（分钟）
-function getTimezoneOffsetMinutes() {
-    const now = new Date();
-    // 用户本地时区偏移（分钟）
-    const userOffset = now.getTimezoneOffset(); // 注意：正值表示西时区
-    // 数据时区偏移（东八区 = -480 分钟）
-    const dataOffset = DATA_TIMEZONE_OFFSET;
-    // 返回需要调整的分钟数
-    return userOffset - dataOffset;
 }
 
 // ================================
@@ -624,52 +603,13 @@ function getWeaponLocalizedName(weapon) {
     }
 }
 
-// 将数据时间（东八区）转换为用户本地时间
-function convertToLocalTime(date) {
-    if (!date) return null;
-    const offsetMinutes = getTimezoneOffsetMinutes();
-    return new Date(date.getTime() - offsetMinutes * 60 * 1000);
-}
-
-// ================================
-// 时间计算逻辑
-// ================================
 function calculateSchedules() {
-    const now = new Date();
-
-    // 将 schedule 的时间字符串转换为 Date 对象（并进行时区转换）
-    const parsedSchedules = AppData.schedules.map(s => {
-        // 先按东八区解析
-        const startTimeCST = parseTimeString(s.Start_time);
-        const endTimeCST = parseTimeString(s.End_time);
-
-        // 转换为用户本地时间
-        return {
-            ...s,
-            startTime: convertToLocalTime(startTimeCST),
-            endTime: convertToLocalTime(endTimeCST),
-            isBigRun: s.Is_Big_Run === 'true'
-        };
-    });
-    
-    // 找到当前进行中的场次
-    AppData.currentSchedule = parsedSchedules.find(s => 
-        s.startTime <= now && s.endTime > now
-    );
-    
-    // 找到未来4场普通打工场次（大型跑/团队打工有独立栏位，不在未来场次重复显示）
-    AppData.futureSchedules = parsedSchedules
+    const now = Date.now();
+    AppData.currentSchedule = AppData.schedules.find(s => s.startTime <= now && s.endTime > now);
+    AppData.futureSchedules = AppData.schedules
         .filter(s => s.startTime > now && !s.isBigRun)
+        .sort((a, b) => a.startTime - b.startTime)
         .slice(0, 4);
-    
-    // 保存解析后的数据
-    AppData.schedules = parsedSchedules;
-}
-
-function parseTimeString(timeStr) {
-    // 格式: "2022/09/08 23:00"
-    if (!timeStr) return null;
-    return new Date(timeStr.replace(/\//g, '-'));
 }
 
 function formatDateTime(date, showWeekday = false) {
@@ -707,60 +647,10 @@ function formatDateTimeHistory(date) {
     return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-// 历史记录专用的时间格式化（不显示周几，用于历史记录表格）
-function formatDateTimeHistory(date) {
-    if (!date) return '-';
-    const d = new Date(date);
-    return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
-
 function formatDuration(hours) {
     if (!hours) return '-';
     const h = parseInt(hours);
     return h >= 24 ? `${Math.floor(h/24)}天${h%24}小时` : `${h}小时`;
-}
-
-// ================================
-// 页面切换
-// ================================
-function showPage(pageId) {
-    // 隐藏所有页面
-    document.querySelectorAll('.page-content').forEach(page => {
-        page.style.display = 'none';
-    });
-    
-    // 显示目标页面
-    const targetPage = document.getElementById(pageId);
-    if (targetPage) {
-        targetPage.style.display = 'block';
-    }
-    
-    // 更新导航状态
-    document.querySelectorAll('.nav-links li').forEach(li => {
-        li.classList.remove('active');
-        if (li.dataset.page === pageId) {
-            li.classList.add('active');
-        }
-    });
-    
-    // 触发页面渲染
-    switch(pageId) {
-        case 'home':
-            renderHome();
-            break;
-        case 'history':
-            renderHistory();
-            break;
-        case 'stats':
-            renderStats();
-            break;
-        case 'weapons':
-            renderWeapons();
-            break;
-    }
-    
-    // 滚动到顶部
-    window.scrollTo(0, 0);
 }
 
 // ================================
@@ -772,6 +662,7 @@ let bigRunTimer = null;
 let teamContestTimer = null;
 
 function renderHome() {
+    calculateSchedules();
     renderCurrentSchedule();
     renderBigRun();
     renderTeamContest();
@@ -856,6 +747,9 @@ function showPage(pageId) {
             clearInterval(futureScheduleTimer);
             futureScheduleTimer = null;
         }
+        clearInterval(bigRunTimer);
+        clearInterval(teamContestTimer);
+        bigRunTimer = teamContestTimer = null;
     }
 
     // 隐藏所有页面
@@ -1080,52 +974,11 @@ function renderFutureSchedules() {
 // 返回进行中或未开始的 Big Run（优先进行中，其次最近的未来场次）。
 // 数据优先取 coop_schedule 中的 Big Run，历史记录仅作为兜底。
 function getActiveBigRun() {
-    const now = new Date();
-    const nowMs = now.getTime();
-    const candidates = [];
-    const seen = new Set();
-
-    (AppData.schedules || []).forEach(item => {
-        if (item.Is_Big_Run !== 'true') return;
-        if (new Date(item.End_time).getTime() < nowMs) return;
-        candidates.push(item);
-        seen.add(item.Start_time);
-    });
-    (AppData.bigRuns || []).forEach(item => {
-        if (seen.has(item.Start_time)) return;
-        if (new Date(item.End_time).getTime() < nowMs) return;
-        candidates.push(item);
-    });
-
-    if (candidates.length === 0) return null;
-    candidates.sort((a, b) => {
-        const aStart = new Date(a.Start_time).getTime();
-        const bStart = new Date(b.Start_time).getTime();
-        const aActive = aStart <= nowMs;
-        const bActive = bStart <= nowMs;
-        if (aActive !== bActive) return aActive ? -1 : 1;
-        return aStart - bStart;
-    });
-    return candidates[0];
+    return nextEvent([...AppData.schedules.filter(s => s.isBigRun), ...AppData.bigRuns]);
 }
 
-function shouldShowBigRun() {
-    return getActiveBigRun() !== null;
-}
-
-// 判断两个场次条目是否指同一次打工（首页当前场次与大型跑栏去重用）。
-// 同一时刻只可能有一个打工场次，开始时间相同即可认定为同一场；
-// 优先比较原始时间字符串，字符串格式不一致时退回时间戳比较。
 function isSameSchedule(a, b) {
-    if (!a || !b) return false;
-    if (a === b) return true;
-    if (!a.Start_time || !b.Start_time) return false;
-
-    if (String(a.Start_time) === String(b.Start_time)) return true;
-
-    const startA = parseTimeString(a.Start_time);
-    const startB = parseTimeString(b.Start_time);
-    return !!(startA && startB && startA.getTime() === startB.getTime());
+    return !!a && !!b && a.isBigRun === b.isBigRun && a.Start_time === b.Start_time;
 }
 
 function renderBigRun() {
@@ -1151,7 +1004,7 @@ function renderBigRun() {
 
     titleEl.style.display = '';
 
-    const weapons = latest.Weapon.map(name => AppData.weaponNameMap.get(name) || null).filter(Boolean);
+    const weapons = getWeaponsForSchedule(latest);
     const rating = calculateScheduleRating(weapons);
     const ratingDisplay = rating === null ? '?' : (rating.toFixed(1) + '/10');
     const ratingClass = getRatingClass(rating === null ? 5 : rating / 2);
@@ -1174,7 +1027,7 @@ function renderBigRun() {
                         : '<span class="schedule-boss">?</span>'}
                 </div>
                 <div class="schedule-time">
-                    <span class="time-start">${formatDateTime(latest.Start_time, true)}</span> - <span class="time-end">${formatDateTime(latest.End_time)}</span>
+                    <span class="time-start">${formatDateTime(latest.startTime, true)}</span> - <span class="time-end">${formatDateTime(latest.endTime)}</span>
                 </div>
                 <div id="bigrun-countdown" class="countdown-timer">${t('home.calculating')}</div>
                 <div class="weapons-row">
@@ -1187,7 +1040,7 @@ function renderBigRun() {
         </div>
     `;
 
-    startBigRunTimer(latest.Start_time, latest.End_time);
+    startBigRunTimer(latest.startTime, latest.endTime);
 }
 
 function startBigRunTimer(startTime, endTime) {
@@ -1195,8 +1048,8 @@ function startBigRunTimer(startTime, endTime) {
 
     function updateTimer() {
         const now = new Date();
-        const startMs = new Date(startTime).getTime();
-        const endMs = new Date(endTime).getTime();
+        const startMs = startTime.getTime();
+        const endMs = endTime.getTime();
 
         const timerEl = document.getElementById('bigrun-countdown');
         if (!timerEl) return;
@@ -1241,24 +1094,7 @@ function startBigRunTimer(startTime, endTime) {
 // ================================
 // 返回进行中或未开始的团队打工（优先进行中，其次最近的未来场次）。
 function getActiveTeamContest() {
-    const now = new Date();
-    const nowMs = now.getTime();
-    const candidates = (AppData.eggstraWorks || [])
-        .filter(item => new Date(item.End_time).getTime() >= nowMs);
-    if (candidates.length === 0) return null;
-    candidates.sort((a, b) => {
-        const aStart = new Date(a.Start_time).getTime();
-        const bStart = new Date(b.Start_time).getTime();
-        const aActive = aStart <= nowMs;
-        const bActive = bStart <= nowMs;
-        if (aActive !== bActive) return aActive ? -1 : 1;
-        return aStart - bStart;
-    });
-    return candidates[0];
-}
-
-function shouldShowTeamContest() {
-    return getActiveTeamContest() !== null;
+    return nextEvent(AppData.eggstraWorks);
 }
 
 function renderTeamContest() {
@@ -1276,7 +1112,7 @@ function renderTeamContest() {
 
     titleEl.style.display = '';
 
-    const weapons = latest.Weapon.map(name => AppData.weaponNameMap.get(name) || null).filter(Boolean);
+    const weapons = getWeaponsForSchedule(latest);
     const rating = calculateScheduleRating(weapons);
     const ratingDisplay = rating === null ? '?' : (rating.toFixed(1) + '/10');
     const ratingClass = getRatingClass(rating === null ? 5 : rating / 2);
@@ -1296,7 +1132,7 @@ function renderTeamContest() {
                     </span>
                 </div>
                 <div class="schedule-time">
-                    <span class="time-start">${formatDateTime(latest.Start_time, true)}</span> - <span class="time-end">${formatDateTime(latest.End_time)}</span>
+                    <span class="time-start">${formatDateTime(latest.startTime, true)}</span> - <span class="time-end">${formatDateTime(latest.endTime)}</span>
                 </div>
                 <div id="teamcontest-countdown" class="countdown-timer">${t('home.calculating')}</div>
                 <div class="weapons-row">
@@ -1309,7 +1145,7 @@ function renderTeamContest() {
         </div>
     `;
 
-    startTeamContestTimer(latest.Start_time, latest.End_time);
+    startTeamContestTimer(latest.startTime, latest.endTime);
 }
 
 function startTeamContestTimer(startTime, endTime) {
@@ -1317,8 +1153,8 @@ function startTeamContestTimer(startTime, endTime) {
 
     function updateTimer() {
         const now = new Date();
-        const startMs = new Date(startTime).getTime();
-        const endMs = new Date(endTime).getTime();
+        const startMs = startTime.getTime();
+        const endMs = endTime.getTime();
 
         const timerEl = document.getElementById('teamcontest-countdown');
         if (!timerEl) return;
@@ -1630,7 +1466,8 @@ function renderWeaponFrequency() {
     const weaponCount = {};
     AppData.schedules.forEach(s => {
         (s.Weapon || []).forEach(weaponName => {
-            weaponCount[weaponName] = (weaponCount[weaponName] || 0) + 1;
+            const name = AppData.weaponNameMap.get(weaponName)?.name_zh || weaponName;
+            weaponCount[name] = (weaponCount[name] || 0) + 1;
         });
     });
 
@@ -1666,7 +1503,7 @@ let eggstraChart = null;
 
 // 活动统计图表：时间只显示年月日；场地名按固定字数拆行，避免横向挤在一起
 function formatChartDate(timeStr) {
-    return String(timeStr || '').split(' ')[0];
+    return formatDateTimeHistory(parseTimeString(timeStr)).split(' ')[0];
 }
 
 function splitStageLines(name) {
@@ -2911,7 +2748,6 @@ const CoopState = {
     config: null,
     abilities: null,
     gearSets: null,
-    shifts: null,
     selectedKey: null,
     loaded: false
 };
@@ -2974,49 +2810,12 @@ function coopClamp(value, min, max) {
 
 // 汇总所有可预测的场次（普通/大型跑来自 coop_schedule，团队打工来自 history）
 function buildCoopShifts() {
-    if (CoopState.shifts) return CoopState.shifts;
-
-    const map = new Map();
-    (AppData.schedules || []).forEach(s => {
-        if (!s || !s.Start_time || map.has(s.Start_time)) return;
-        const start = s.startTime || convertToLocalTime(parseTimeString(s.Start_time));
-        const end = s.endTime || convertToLocalTime(parseTimeString(s.End_time));
-        if (!start || isNaN(start.getTime())) return;
-        map.set(s.Start_time, {
-            key: s.Start_time,
-            start: start,
-            end: end,
-            mode: s.isBigRun ? 'CoopBigRun' : 'Coop'
-        });
-    });
-    (AppData.eggstraWorks || []).forEach(e => {
-        if (!e || !e.Start_time || map.has(e.Start_time)) return;
-        const start = convertToLocalTime(parseTimeString(e.Start_time));
-        const end = convertToLocalTime(parseTimeString(e.End_time));
-        if (!start || isNaN(start.getTime())) return;
-        map.set(e.Start_time, {
-            key: e.Start_time,
-            start: start,
-            end: end,
-            mode: 'CoopTeamContest'
-        });
-    });
-
     const now = Date.now();
-    const list = Array.from(map.values()).filter(s => {
-        // 只保留当前进行中与未来场次，过去的场次不显示
-        if (!s.start) return false;
-        return s.end ? s.end.getTime() >= now : s.start.getTime() >= now;
-    });
-    list.sort((a, b) => a.start - b.start);
-
-    if (!CoopState.selectedKey || !list.some(s => s.key === CoopState.selectedKey)) {
-        const now = Date.now();
-        const current = AppData.currentSchedule && list.find(s => s.key === AppData.currentSchedule.Start_time);
-        const future = list.slice().reverse().find(s => s.start.getTime() > now);
-        CoopState.selectedKey = (current || future || list[0] || {}).key || null;
+    const list = forecastShifts(AppData.schedules, AppData.eggstraWorks, now);
+    if (!list.some(s => s.key === CoopState.selectedKey)) {
+        const active = list.find(s => s.mode !== 'CoopTeamContest' && s.start <= now);
+        CoopState.selectedKey = (active || list[0])?.key || null;
     }
-    CoopState.shifts = list;
     return list;
 }
 
@@ -3572,9 +3371,8 @@ function getWeaponsForSchedule(schedule) {
         return [];
     }
 
-    return schedule.Weapon.map(weaponName => {
-        return AppData.weaponNameMap.get(weaponName) || null;
-    }).filter(Boolean);
+    // 未识别的武器保留原槽位，显示问号，避免其余三把被当成完整编成。
+    return schedule.Weapon.map(name => AppData.weaponNameMap.get(name) || null);
 }
 
 function getBossImage(bossName) {
@@ -3587,25 +3385,10 @@ function getBossImage(bossName) {
 }
 
 function calculateScheduleRating(weapons) {
-    if (!weapons || weapons.length === 0) return null;
-
-    // 检查是否有问号武器（overall 为 null 的武器）
-    const hasQuestionMarkWeapon = weapons.some(w => w?.rating?.overall === null);
-    if (hasQuestionMarkWeapon) {
-        return null; // 有问号武器时返回 null，显示 "?"
-    }
-
-    // 过滤掉无效值，只计算有评分的武器
-    const ratings = weapons
-        .map(w => w?.rating?.overall)
-        .filter(r => r !== null && r !== undefined && typeof r === 'number');
-
-    if (ratings.length === 0) return null;
-
-    // 计算总分（4把武器加起来除以2，总分10分制）
-    const sum = ratings.reduce((a, b) => a + b, 0);
-    const score = (sum / ratings.length) * 2;
-    return score; // 返回 0-10 的分数
+    if (weapons?.length !== 4) return null;
+    const ratings = weapons.map(w => w?.rating?.overall);
+    if (!ratings.every(Number.isFinite)) return null;
+    return ratings.reduce((sum, rating) => sum + rating, 0) / 2;
 }
 
 function getRatingClass(rating) {
