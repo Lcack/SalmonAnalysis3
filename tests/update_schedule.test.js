@@ -21,6 +21,11 @@ const groups = { regularSchedules: { nodes: [node] }, bigRunSchedules: { nodes: 
 function fixture(t) {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'salmon-update-'));
     t.after(() => {
+        const offline = path.join(cwd, 'offline');
+        if (fs.existsSync(offline)) {
+            for (const name of fs.readdirSync(offline)) fs.unlinkSync(path.join(offline, name));
+            fs.rmdirSync(offline);
+        }
         const data = path.join(cwd, 'data');
         for (const name of fs.readdirSync(data)) fs.unlinkSync(path.join(data, name));
         fs.rmdirSync(data);
@@ -30,6 +35,7 @@ function fixture(t) {
     fs.mkdirSync(path.join(cwd, 'data'));
     const file = name => path.join(cwd, 'data', name + '.json');
     fs.copyFileSync(path.join(root, 'update_schedule.js'), path.join(cwd, 'update_schedule.js'));
+    fs.copyFileSync(path.join(root, 'build_offline.js'), path.join(cwd, 'build_offline.js'));
     for (const name of files) fs.copyFileSync(path.join(root, 'data', name + '.json'), file(name));
     const snapshot = () => fs.readdirSync(path.join(cwd, 'data')).map(name => [
         name, fs.readFileSync(path.join(cwd, 'data', name), 'utf8')
@@ -55,7 +61,7 @@ function fixture(t) {
         assert.doesNotMatch(result.stdout, /成功更新/);
         assert.deepEqual(snapshot(), before);
     }
-    return { file, run, expectFailure, snapshot };
+    return { cwd, file, run, expectFailure, snapshot };
 }
 
 test('缺失、空白、损坏、结构错误的主表均在请求前停止', t => {
@@ -98,7 +104,7 @@ test('替换主表失败时保留原文件并清理临时文件', t => {
 });
 
 test('成功邮件的换行、中文状态与统计一致，重复运行不写入', t => {
-    const { file, run, snapshot } = fixture(t);
+    const { cwd, file, run, snapshot } = fixture(t);
     const { schedule } = JSON.parse(fs.readFileSync(file('coop_schedule')));
     const latest = flag => schedule.filter(x => x.Is_Big_Run === flag).map(x => x.Start_time).sort().at(-1);
     const result = run();
@@ -114,6 +120,12 @@ test('成功邮件的换行、中文状态与统计一致，重复运行不写�
     const updated = JSON.parse(fs.readFileSync(file('coop_schedule'))).schedule;
     assert.deepEqual(updated.slice(0, -1), schedule);
     assert.equal(updated.at(-1).Start_time, '2030/01/01 08:00');
+    const offlineData = {};
+    require('node:vm').runInNewContext(
+        fs.readFileSync(path.join(cwd, 'offline', 'schedules.js'), 'utf8'),
+        { offlineData }
+    );
+    assert.equal(JSON.stringify(offlineData['coop_schedule.json'].schedule), JSON.stringify(updated));
     const before = snapshot();
     assert.match(run().stdout, /所有类型均无新场次/);
     assert.deepEqual(snapshot(), before);

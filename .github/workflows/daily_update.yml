@@ -46,7 +46,7 @@ jobs:
           }
           run_git config --local user.email "action@github.com"
           run_git config --local user.name "GitHub Action"
-          run_git add data/coop_schedule.json data/history_bigrun.json data/history_EggstraWork.json
+          run_git add data/coop_schedule.json data/history_bigrun.json data/history_EggstraWork.json offline/schedules.js
           if git diff --cached --quiet; then
             echo "没有新数据需要提交"
             exit 0

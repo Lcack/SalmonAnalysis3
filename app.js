@@ -179,12 +179,36 @@ let i18nData = {};           // 语言数据
 let currentLang = 'cn';      // 当前语言
 let noticeData = null;       // 武器评分提示弹窗数据
 
+// HTTP 页面直接读 JSON。file:// 页面只加载本地脚本，每种快照只请求一次。
+const offlineData = Object.create(null);
+const offlineScripts = new Map();
+
+async function readData(name, bundle = 'base') {
+    if (window.location?.protocol !== 'file:') {
+        const response = await fetch('./data/' + name);
+        if (!response.ok) throw new Error(`加载 ${name} 失败: ${response.status}`);
+        return response.json();
+    }
+    if (!offlineScripts.has(bundle)) {
+        offlineScripts.set(bundle, new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = `./offline/${bundle}.js`;
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error(`无法加载 offline/${bundle}.js`));
+            document.head.appendChild(script);
+        }));
+    }
+    await offlineScripts.get(bundle);
+    if (!(name in offlineData)) throw new Error(`离线数据缺少 ${name}`);
+    // 用户评分会修改武器对象，重新加载时仍从原始快照读取。
+    return structuredClone(offlineData[name]);
+}
+
 // 加载语言文件
 async function loadLanguageData() {
     try {
-        const response = await fetch('./data/language.json');
-        if (response.ok) {
-            i18nData = await response.json();
+        i18nData = await readData('language.json');
+        if (i18nData) {
             // 从 localStorage 读取用户设置的语言
             const savedLang = localStorage.getItem('salmon_language');
             if (savedLang && i18nData[savedLang]) {
@@ -211,11 +235,8 @@ async function loadLanguageData() {
 // 加载武器评分提示弹窗数据
 async function loadNoticeData() {
     try {
-        const response = await fetch('./data/notice.json');
-        if (response.ok) {
-            noticeData = await response.json();
-            console.log('提示弹窗数据已加载');
-        }
+        noticeData = await readData('notice.json');
+        console.log('提示弹窗数据已加载');
     } catch (error) {
         console.warn('加载提示弹窗数据失败，跳过弹窗:', error);
         noticeData = null;
@@ -454,7 +475,9 @@ async function init() {
         
     } catch (error) {
         console.error('❌ 初始化失败:', error);
-        showError('数据加载失败，请检查控制台获取详情');
+        showError(window.location?.protocol === 'file:'
+            ? '本地数据加载失败，请完整解压项目并保留 offline 文件夹后重新打开 index.html。'
+            : '数据加载失败，请检查控制台获取详情');
     }
 }
 
@@ -462,31 +485,13 @@ async function init() {
 // 数据加载
 // ================================
 async function loadAllData() {
-    const [weaponsRes, stagesRes, bossesRes, schedulesRes, bigRunRes, eggstraRes] = await Promise.all([
-        fetch('./data/weapon_data.json'),
-        fetch('./data/stage_data.json'),
-        fetch('./data/boss_data.json'),
-        fetch('./data/coop_schedule.json'),
-        fetch('./data/history_bigrun.json'),
-        fetch('./data/history_EggstraWork.json')
-    ]);
-    
-    // 检查响应状态
-    const responses = [weaponsRes, stagesRes, bossesRes, schedulesRes, bigRunRes, eggstraRes];
-    const names = ['weapon_data.json', 'stage_data.json', 'boss_data.json', 'coop_schedule.json', 'history_bigrun.json', 'history_EggstraWork.json'];
-    
-    responses.forEach((res, i) => {
-        if (!res.ok) throw new Error(`加载 ${names[i]} 失败: ${res.status}`);
-    });
-    
-    // 解析JSON
     const [weaponsJson, stagesJson, bossesJson, schedulesJson, bigRunJson, eggstraJson] = await Promise.all([
-        weaponsRes.json(),
-        stagesRes.json(),
-        bossesRes.json(),
-        schedulesRes.json(),
-        bigRunRes.json(),
-        eggstraRes.json()
+        readData('weapon_data.json'),
+        readData('stage_data.json'),
+        readData('boss_data.json'),
+        readData('coop_schedule.json', 'schedules'),
+        readData('history_bigrun.json', 'schedules'),
+        readData('history_EggstraWork.json', 'schedules')
     ]);
     
     // 存储数据
@@ -2614,9 +2619,7 @@ async function openRawData() {
 
     try {
         if (!rawDataState.versions) {
-            const res = await fetch('./data/weapon_versions.json');
-            if (!res.ok) throw new Error(String(res.status));
-            rawDataState.versions = await res.json();
+            rawDataState.versions = await readData('weapon_versions.json', 'weapons');
         }
         const all = rawDataState.versions.versions || {};
         const available = Object.keys(all)
@@ -2660,7 +2663,7 @@ function rawMergePath(weaponId, version) {
     const file = variant === 'Bear'
         ? `Bear_Weapon${family}Bear_Coop.game__GameParameterTable.json`
         : `Merge_Weapon${family}${variant}_Coop.game__GameParameterTable.json`;
-    return `./data/weapon_data_${version}/${family}/${file}`;
+    return `weapon_data_${version}/${family}/${file}`;
 }
 
 function flattenRawParams(value, prefix = '', out = {}) {
@@ -2700,9 +2703,7 @@ async function renderRawParams(version) {
     table.innerHTML = `<tr><td colspan="2">${t('common.loading')}</td></tr>`;
     count.textContent = '';
     try {
-        const res = await fetch(rawMergePath(weaponId, version));
-        if (!res.ok) throw new Error(String(res.status));
-        const data = await res.json();
+        const data = await readData(rawMergePath(weaponId, version), 'weapons');
         const params = flattenRawParams(data.GameParameters || data);
         const keys = Object.keys(params).sort();
         const rows = keys.map(key =>
@@ -2719,9 +2720,7 @@ async function renderRawChanges(weaponId) {
     const list = document.getElementById('raw-changes-list');
     list.innerHTML = t('common.loading');
     try {
-        const res = await fetch(`./data/weapon_raw_changes/${weaponId}.json`);
-        if (!res.ok) throw new Error(String(res.status));
-        const data = await res.json();
+        const data = await readData(`weapon_raw_changes/${weaponId}.json`, 'weapons');
         const keys = Object.keys(data.params || {}).sort();
         if (!keys.length) {
             list.innerHTML = `<p class="raw-empty">${t('weapons.rawData.noChanges')}</p>`;
@@ -2754,17 +2753,11 @@ const CoopState = {
 
 async function loadCoopRewardData() {
     try {
-        const [configRes, abilityRes, gearRes] = await Promise.all([
-            fetch('./data/coop_reward_config.json'),
-            fetch('./data/coop_ability_names.json'),
-            fetch('./data/sr_gear.json')
+        [CoopState.config, CoopState.abilities, CoopState.gearSets] = await Promise.all([
+            readData('coop_reward_config.json'),
+            readData('coop_ability_names.json'),
+            readData('sr_gear.json')
         ]);
-        if (!configRes.ok || !abilityRes.ok || !gearRes.ok) {
-            throw new Error('扭蛋数据加载失败');
-        }
-        CoopState.config = await configRes.json();
-        CoopState.abilities = await abilityRes.json();
-        CoopState.gearSets = await gearRes.json();
         CoopState.loaded = true;
     } catch (error) {
         console.warn('扭蛋预测数据加载失败:', error);

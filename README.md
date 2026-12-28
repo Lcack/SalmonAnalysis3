@@ -21,9 +21,11 @@
 方法、分类横评、中文图表与完整结果见[鲑鱼跑全武器六维数值分析](docs/weapon-analysis.md)。
 
 ### 本地运行
-需要 Python 3。双击 `start_local.bat`，或在项目目录执行 `python -m http.server 8080`，然后打开 <http://127.0.0.1:8080/index.html>。
+完整下载并解压项目，双击根目录的 `index.html`，用 Chrome 或 Edge 打开即可离线使用。请保留整个项目目录，无需启动服务器或安装 Python、Node.js。
 
-不要直接双击 `index.html`：浏览器会拦截 `file://` 下的 JSON 请求，数据无法加载。
+离线页面读取 `offline/` 里的数据快照。日常更新脚本会同步生成排班快照，拉取仓库更新后刷新页面即可。手动编辑 JSON 或重建武器参数后，在项目根目录运行 `node build_offline.js` 刷新全部快照。
+
+开发时仍可用 Python 3 双击运行 `start_local.bat`，通过 <http://127.0.0.1:8080/index.html> 直接读取 `data/` 下的 JSON。
 
 扭蛋预测使用 12.0.0 的奖励配置，需要配合 nxapi 的 `splatoon3-seed` 导出的 gear JSON 使用。
 
@@ -41,9 +43,9 @@ This is a Splatoon 3 Salmon Run analysis website based on customized weapon rati
 - On the "Gacha Forecast" page, import a gear JSON exported by nxapi's splatoon3-seed to predict each slot of the Grizzco reward meter per schedule, and calculate the minimum shifts needed for money, drink ticket and chunk targets.
 
 ### Local Preview
-Requires Python 3. Double-click `start_local.bat`, or run `python -m http.server 8080` in the project directory, then open <http://127.0.0.1:8080/index.html>.
+Extract the entire project and open `index.html` in Chrome or Edge. Offline use requires no server, Python or Node.js.
 
-Do not open `index.html` directly: browsers block JSON requests from `file://`, so the data will not load.
+The updater refreshes the schedule in `offline/`. Pull the latest changes and reload the page. After manual JSON changes, run `node build_offline.js` to rebuild all snapshots. For development, `start_local.bat` uses Python 3 to serve the original JSON at <http://127.0.0.1:8080/index.html>.
 
 ### Data Sources
 - Historical Salmon Run data is based on [Splatoon3 Wiki (JP)](https://wikiwiki.jp/splatoon3mix/).
@@ -63,9 +65,9 @@ Do not open `index.html` directly: browsers block JSON requests from `file://`, 
 - 「ガチャ予測」ページで nxapi の splatoon3-seed の gear JSON をインポートすると、シフトごとにクマサン報酬メーターの各マスの内容を予測し、金額・ドリンクチケット・欠片の目標に必要な最小バイト回数を計算できます。
 
 ### ローカル実行
-Python 3 が必要です。`start_local.bat` をダブルクリックするか、プロジェクトのディレクトリで `python -m http.server 8080` を実行し、<http://127.0.0.1:8080/index.html> を開いてください。
+プロジェクト全体を展開し、`index.html` を Chrome または Edge で開くとオフラインで利用できます。サーバー、Python、Node.js は不要です。
 
-`index.html` を直接開かないでください。`file://` ではブラウザが JSON の読み込みをブロックするため、データが表示されません。
+更新スクリプトは `offline/` のシフト情報も更新します。最新版を取得後、ページを再読み込みしてください。JSON を手動で編集した場合は `node build_offline.js` で全データを再生成できます。開発時は Python 3 と `start_local.bat` で <http://127.0.0.1:8080/index.html> を開くと、元の JSON を直接読み込みます。
 
 ### データソース
 - 過去のシフトデータは [Splatoon3 Wiki (JP)](https://wikiwiki.jp/splatoon3mix/) に基づいています。

@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { buildSchedules } = require('./build_offline');
 
 const DATA_DIR = path.join(__dirname, 'data');
 const SCHEDULE_FILE = path.join(DATA_DIR, 'coop_schedule.json');
@@ -281,6 +282,7 @@ async function updateSchedules() {
     if (additions.length) saveJson(SCHEDULE_FILE, localData);
     if (historyAdded) saveJson(BIGRUN_FILE, bigRunData);
     if (teamAdded) saveJson(EGGSTRA_FILE, eggstraData);
+    buildSchedules();
 
     console.log(regular.length ? `常规场次：新增 ${regular.length} 条。` : '常规场次：没有发现比本地更新的场次。');
     if (!bigNodes?.length) console.log('大型跑：API 中无数据，跳过。');
