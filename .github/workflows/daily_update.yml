@@ -102,7 +102,7 @@ jobs:
           server_port: 465
           username: ${{ secrets.MAIL_USERNAME }}
           password: ${{ secrets.MAIL_PASSWORD }}
-          subject: ${{ failure() && '【更新失败】鲑鱼跑数据更新报告' || '鲑鱼跑数据更新报告' }}
+          subject: ${{ job.status == 'success' && '鲑鱼跑数据更新报告' || '【更新失败】鲑鱼跑数据更新报告' }}
           to: ${{ secrets.MY_RECEIVE_EMAIL }}
           from: GitHub-Salmon-Bot
           secure: true
