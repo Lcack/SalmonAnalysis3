@@ -944,7 +944,8 @@ offlineData["coop_schedule.json"] = {"schedule":[
 {"no":"942","Start_time":"2026/12/31 16:00","End_time":"2027/01/02 08:00","Duration":"40","Is_Big_Run":"false","Stage":"新卷堡","King_Salmonid":"横纲","Weapon":["满溢泡澡泼桶","窄域标记枪","审查者","R-PEN/5H"]},
 {"no":"943","Start_time":"2027/01/02 08:00","End_time":"2027/01/04 00:00","Duration":"40","Is_Big_Run":"false","Stage":"时不知鲑烟熏工房","King_Salmonid":"头目联合","Weapon":["绿问号","绿问号","绿问号","绿问号"]},
 {"no":"944","Start_time":"2027/01/04 00:00","End_time":"2027/01/05 16:00","Duration":"40","Is_Big_Run":"false","Stage":"鲑鱼心脏斗技场","King_Salmonid":"巨颚","Weapon":["文森","双重清洁枪","新叶射击枪","桶装旋转枪"]},
-{"no":"945","Start_time":"2027/01/05 16:00","End_time":"2027/01/07 08:00","Duration":"40","Is_Big_Run":"false","Stage":"时不知鲑烟熏工房","King_Salmonid":"横纲","Weapon":["碳纤维滚筒","洗笔桶","灭熄FF","斯普拉蓄力狙击枪"]}
+{"no":"945","Start_time":"2027/01/05 16:00","End_time":"2027/01/07 08:00","Duration":"40","Is_Big_Run":"false","Stage":"时不知鲑烟熏工房","King_Salmonid":"横纲","Weapon":["碳纤维滚筒","洗笔桶","灭熄FF","斯普拉蓄力狙击枪"]},
+{"no":"946","Start_time":"2027/01/07 08:00","End_time":"2027/01/09 00:00","Duration":"40","Is_Big_Run":"false","Stage":"生筋子系统交流道遗址","King_Salmonid":"辰龙","Weapon":["H3卷管枪","遮阳防空伞","可变式滚筒","消防栓旋转枪"]}
 ]};
 offlineData["history_bigrun.json"] = {"bigrun":[
 {"no":"1","Start_time":"2022/12/10 08:00","End_time":"2022/12/12 08:00","Duration":"48","Is_Big_Run":"true","Stage":"醋饭海洋世界","King_Salmonid":"横纲","Weapon":["绿问号","绿问号","绿问号","绿问号"],"Gold":137,"Silver":113,"Bronze":88},
